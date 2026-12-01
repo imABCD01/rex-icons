@@ -64,7 +64,7 @@ var WidgetMetadata = {
     title: "𝙈𝙖𝙠𝙠𝙖𝙋𝙖𝙠𝙠𝙖·终极聚合·剧集角标版",
     description: "动漫、影剧、综艺、流行风向与平台分流一网打尽",
     author: "𝙈𝙖𝙠𝙠𝙖𝙋𝙖𝙠𝙠𝙖",
-    version: "1.4.3", // Tea TV badges
+    version: "1.4.4", // Tea TV badges
     requiredVersion: "0.0.1",
     site: "https://t.me/MakkaPakkaOvO",
 
@@ -1516,11 +1516,17 @@ function tvBadgeRawImage(value) {
 }
 function tvBadgeTemplateItem(item, id, label) {
     var link = "douban-airing:tv:" + id;
+    // 参考可用链路：首页模板桥接可能丢弃 durationText，简介首行是已验证的透传兜底。
+    // tea-backdrop-episodes 会从首行读取角标，并在剧情简介中过滤这一行，不产生重复文案。
+    var description = String(item.description || "");
+    var carriedDescription = description.split(/\r?\n/).some(function (line) { return line.trim() === label; })
+        ? description : [label, description].filter(Boolean).join("\n");
     var copy = Object.assign({}, item, {
         id: link,
         link: link,
         type: "url",
         mediaType: "tv",
+        description: carriedDescription,
         durationText: label
     });
     // 与可用 douban-airing 条目一致，图片保留 TMDB 原始路径，交给 Rex 转 icon:。

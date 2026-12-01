@@ -3,7 +3,7 @@ WidgetMetadata = {
     title: "探索发现 | 惊喜推荐·剧集角标版",
     author: "𝙈𝙖𝙠𝙠𝙖𝙋𝙖𝙠𝙠𝙖",
     description: "聚合【今天看什么】、【Trakt惊喜推荐】与【那年今日】、一站式发现好片。",
-    version: "1.1.1", // Tea TV badges; // backdropFeature 首行显示剧情简介，保留日期/推荐理由为次行
+    version: "1.1.3", // Tea: 年份 分类 / 分类 • N周年🏆，使用原生普通字体
     requiredVersion: "0.0.1",
     site: "https://t.me/MakkaPakkaOvO",
 
@@ -119,7 +119,7 @@ function getGenreText(ids) {
 }
 
 // --- 适配 Video 横竖版的 buildItem 函数 ---
-function buildItem({ id, tmdbId, type, title, date, poster, backdrop, rating, genreText, subTitle, desc }) {
+function buildItem({ id, tmdbId, type, title, date, poster, backdrop, rating, genreText, subTitle, desc, anniversaryTitle }) {
     var metaDescription = date ? `${date} · ${subTitle || '⭐ ' + rating}` : (subTitle || `⭐ ${rating}`);
     return {
         id: String(id),
@@ -128,14 +128,14 @@ function buildItem({ id, tmdbId, type, title, date, poster, backdrop, rating, ge
         mediaType: type,
         title: title,
         
-        // 横版：流派与类型展示
-        genreTitle: genreText || (type === "tv" ? "剧集" : "电影"), 
+        // 那年今日由模块直接提供完整年份行，其他入口仍只显示类型
+        genreTitle: anniversaryTitle || genreText || (type === "tv" ? "剧集" : "电影"), 
         
         // 竖版：将完整日期和特殊原因(如推荐理由)拼接展示
         description: `${desc || "暂无简介"}\n${metaDescription}`,
         
-        // 传递给内核提取横版年份
-        releaseDate: date,
+        // 周年标题已包含年份，置空可避免内核再自动拼接一个重复年份
+        releaseDate: anniversaryTitle ? "" : date,
         
         posterPath: poster ? `https://shrill-poetry-07fc.2407813427.workers.dev/t/p/w500${poster}` : "",
         backdropPath: backdrop ? `https://shrill-poetry-07fc.2407813427.workers.dev/t/p/w780${backdrop}` : "",
@@ -290,6 +290,7 @@ async function loadHistoryTodayTeaBase(params = {}) {
             backdrop: item.backdrop_path,
             rating: item.rating,
             genreText: genreText,
+            anniversaryTitle: `${item.yearStr}年 ${genreText || "电影"} • ${item.diff}周年🏆`,
             subTitle: `🏆 ${item.diff}周年纪念`,
             desc: item.overview || "暂无简介"
         });
@@ -521,11 +522,17 @@ function tvBadgeRawImage(value) {
 }
 function tvBadgeTemplateItem(item, id, label) {
     var link = "douban-airing:tv:" + id;
+    // 参考可用链路：首页模板桥接可能丢弃 durationText，简介首行是已验证的透传兜底。
+    // tea-backdrop-episodes 会从首行读取角标，并在剧情简介中过滤这一行，不产生重复文案。
+    var description = String(item.description || "");
+    var carriedDescription = description.split(/\r?\n/).some(function (line) { return line.trim() === label; })
+        ? description : [label, description].filter(Boolean).join("\n");
     var copy = Object.assign({}, item, {
         id: link,
         link: link,
         type: "url",
         mediaType: "tv",
+        description: carriedDescription,
         durationText: label
     });
     // 与可用 douban-airing 条目一致，图片保留 TMDB 原始路径，交给 Rex 转 icon:。
