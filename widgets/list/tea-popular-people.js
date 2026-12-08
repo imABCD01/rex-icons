@@ -1,9 +1,9 @@
 var WidgetMetadata = {
   id: "tea.popular.people",
   title: "热门人物·48小时轮换",
-  version: "1.0.0",
+  version: "1.0.1",
   requiredVersion: "0.0.6",
-  description: "每48小时按统一周期轮换TMDB热门人物，三页循环，每页20人；与Tea预热系统使用相同页码。",
+  description: "每48小时按统一周期轮换TMDB热门人物，三页循环，每页20人；支持人物详情与展开页，与Tea预热系统同页。",
   author: "Tea",
   site: "https://github.com/imABCD01/rex-icons",
   globalParams: [
@@ -16,7 +16,9 @@ var WidgetMetadata = {
       type: "video",
       functionName: "popularPeople",
       cacheDuration: 172800,
-      params: []
+      params: [
+        { name: "type", title: "类型", type: "constant", value: "popularPeople" }
+      ]
     }
   ]
 };
@@ -57,7 +59,6 @@ async function popularPeople(params) {
       .slice(0, 2);
     return {
       id: person.id,
-      type: "tmdb",
       mediaType: "person",
       title: person.name,
       name: person.name,
