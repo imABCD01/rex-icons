@@ -128,6 +128,15 @@
       "version": "1.3.3",
       "author": "MakkaPakka",
       "url": "https://cdn.imabcd.dpdns.org/m/widgets/list/forward_combined_makkapakka.js"
+    },
+    {
+      "id": "tea.popular.people",
+      "title": "热门人物·48小时轮换",
+      "description": "每48小时按统一周期轮换TMDB热门人物，三页循环，每页20人；与Tea预热系统同页。",
+      "requiredVersion": "0.0.6",
+      "version": "1.0.0",
+      "author": "Tea",
+      "url": "https://rex-mod-cdn.2407813427.workers.dev/m/widgets/list/tea-popular-people.js"
     }
   ]
 }
