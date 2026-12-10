@@ -9,7 +9,7 @@ var WidgetMetadata = {
     title: "影视榜单Lite",
     description: "豆瓣全能推荐 | TMDB探索 | 猜你想看",
     author: "𝙈𝙖𝙠𝙠𝙖𝙋𝙖𝙠𝙠𝙖",
-    version: "1.3.5", // Tea TV badges; // backdropFeature 首行显示剧情简介，保留日期/评分为次行；兼容 Worker 快照
+    version: "1.3.6", // Tea TV badges; // backdropFeature 首行显示剧情简介，保留日期/评分为次行；兼容 Worker 快照
     requiredVersion: "0.0.1",
     site: "https://t.me/MakkaPakkaOvO",
 
@@ -207,8 +207,36 @@ function cleanDoubanTitle(rawTitle) {
 // 🟢 模块逻辑 1：豆瓣 (统一入口)
 // ============================================================================
 
+var TEA_PUBLIC_MAPPING_KEY = "tea_tmdb_match_v1";
+
+// Public source identities only: bounded cache; failures and user credentials are never stored.
+function teaPublicMappingRead() {
+    try {
+        var saved = Widget.storage.get(TEA_PUBLIC_MAPPING_KEY);
+        if (typeof saved === "string") saved = JSON.parse(saved);
+        return saved && typeof saved === "object" && !Array.isArray(saved) ? saved : {};
+    } catch (_) { return {}; }
+}
+function teaPublicMappingGet(key) {
+    var row = teaPublicMappingRead()[key];
+    return row && row.expires > Date.now() ? row.value : null;
+}
+function teaPublicMappingSet(key, value) {
+    try {
+        var now = Date.now(), data = teaPublicMappingRead();
+        data[key] = { value: value, expires: now + 7 * 86400000 };
+        var keys = [key].concat(Object.keys(data).filter(function(k) { return k !== key && data[k] && data[k].expires > now; })
+            .sort(function(a, b) { return data[b].expires - data[a].expires; })).slice(0, 128);
+        var trimmed = {}; keys.forEach(function(k) { trimmed[k] = data[k]; });
+        Widget.storage.set(TEA_PUBLIC_MAPPING_KEY, trimmed);
+    } catch (_) { /* Storage failure does not block a correct live result. */ }
+}
+
 async function searchTmdb(title, year, isTv) {
     if (!title) return null;
+    var matchKey = JSON.stringify([String(title).trim(), String(year || ""), isTv ? "tv" : "movie", "zh-CN"]);
+    var cached = teaPublicMappingGet(matchKey);
+    if (cached) return cached;
     try {
         var data = await Widget.tmdb.get("/search/multi", {
             params: { query: title, language: "zh-CN", page: 1 }
@@ -216,7 +244,7 @@ async function searchTmdb(title, year, isTv) {
         if (!data || !data.results || data.results.length === 0) return null;
         
         var validItems = data.results.filter(function(item) {
-            return item.media_type === 'movie' || item.media_type === 'tv';
+            return item.media_type === (isTv ? 'tv' : 'movie');
         });
         if (validItems.length === 0) return null;
 
@@ -227,13 +255,14 @@ async function searchTmdb(title, year, isTv) {
                 var y = parseInt(d.substring(0, 4));
                 return Math.abs(y - targetYear) <= 1;
             });
-            if (match) return match;
+            if (match) { teaPublicMappingSet(matchKey, match); return match; }
         }
 
         if (isTv) {
              var tvMatch = validItems.find(function(item) { return item.media_type === 'tv'; });
-             if (tvMatch) return tvMatch;
+             if (tvMatch) { teaPublicMappingSet(matchKey, tvMatch); return tvMatch; }
         }
+        teaPublicMappingSet(matchKey, validItems[0]);
         return validItems[0];
     } catch (e) { return null; }
 }
@@ -272,7 +301,7 @@ async function loadDoubanModuleTeaBase(params) {
     var categoryKey = params.sort_by || "tv_american";
     if (categoryKey === "tv_domestic" && Number(params.page || 1) === 1) {
         try {
-            var response = await Widget.http.request({url: "https://shrill-poetry-07fc.2407813427.workers.dev/home/douban-domestic-v1.json", method: "GET", timeout: 2500});
+            var response = await Widget.http.request({url: "https://shrill-poetry-07fc.2407813427.workers.dev/home/douban-domestic-v1.json", method: "GET", timeout: 3});
             var feed = safeJsonParse(response.data);
             var age = feed && Date.now() - feed.generatedAt;
             if (feed && feed.schema === 1 && age >= -300000 && age < 36 * 3600000 &&
@@ -293,7 +322,7 @@ async function loadDoubanModuleTeaBase(params) {
 
     try {
         var headers = { "Referer": "https://m.douban.com/", "User-Agent": UA_PC };
-        var res = await Widget.http.request({ url: finalUrl, method: "GET", headers: headers, timeout: 10000 });
+        var res = await Widget.http.request({ url: finalUrl, method: "GET", headers: headers, timeout: 10 });
         var data = safeJsonParse(res.data);
         
         if (!data || !data.subject_collection_items) return [{ id: "empty", title: "列表为空", type: "text" }];
@@ -519,7 +548,7 @@ async function tvBadgeFetchDetail(id) {
     // 公共中继对电视剧详情做 6 小时边缘缓存，降低首页多行重复补查的上游压力。
     if (Widget.http && Widget.http.request) {
         try {
-            var resp = await Widget.http.request({ url: TV_BADGE_RELAY + id + "?language=zh-CN", method: "GET", timeout: 8000 });
+            var resp = await Widget.http.request({ url: TV_BADGE_RELAY + id + "?language=zh-CN", method: "GET", timeout: 8 });
             var cached = tvBadgeParseResponse(resp);
             if (cached) return cached;
         } catch (_) { /* 继续走 Rex 内置 TMDB 通道 */ }

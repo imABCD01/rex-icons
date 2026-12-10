@@ -3,7 +3,7 @@ WidgetMetadata = {
     title: "影迷宝藏 | 系列与流派",
     author: "𝙈𝙖𝙠𝙠𝙖𝙋𝙖𝙠𝙠𝙖",
     description: "聚合【系列电影大满贯】与【趣味流派探索】，一键补番，探索未知。",
-    version: "1.0.8", // Tea TV badges; // backdropFeature 首行显示剧情简介，保留日期/评分为次行
+    version: "1.0.9", // Tea TV badges; // backdropFeature 首行显示剧情简介，保留日期/评分为次行
     requiredVersion: "0.0.1",
     site: "https://t.me/MakkaPakkaOvO",
 
@@ -275,14 +275,52 @@ async function loadNicheGenreTeaBase(params = {}) {
 // 3. 辅助函数
 // =========================================================================
 
+var TEA_PUBLIC_MAPPING_KEY = "tea_collection_match_v1";
+
+// Public source identities only: bounded cache; failures and user credentials are never stored.
+function teaPublicMappingRead() {
+    try {
+        var saved = Widget.storage.get(TEA_PUBLIC_MAPPING_KEY);
+        if (typeof saved === "string") saved = JSON.parse(saved);
+        return saved && typeof saved === "object" && !Array.isArray(saved) ? saved : {};
+    } catch (_) { return {}; }
+}
+function teaPublicMappingGet(key) {
+    var row = teaPublicMappingRead()[key];
+    return row && row.expires > Date.now() ? row.value : null;
+}
+function teaPublicMappingSet(key, value) {
+    try {
+        var now = Date.now(), data = teaPublicMappingRead();
+        data[key] = { value: value, expires: now + 7 * 86400000 };
+        var keys = [key].concat(Object.keys(data).filter(function(k) { return k !== key && data[k] && data[k].expires > now; })
+            .sort(function(a, b) { return data[b].expires - data[a].expires; })).slice(0, 128);
+        var trimmed = {}; keys.forEach(function(k) { trimmed[k] = data[k]; });
+        Widget.storage.set(TEA_PUBLIC_MAPPING_KEY, trimmed);
+    } catch (_) { /* Storage failure does not block a correct live result. */ }
+}
+
+function teaCollectionName(value) {
+    return String(value || "").trim().toLowerCase().replace(/[（(]系列[）)]$/g, "").replace(/\s*collection$/i, "").replace(/系列$/g, "").replace(/[\s·:：-]+/g, "");
+}
 async function searchCollection(query) {
+    var key = JSON.stringify([String(query).trim(), "zh-CN"]);
+    var cached = teaPublicMappingGet(key);
+    if (cached) return cached;
     try {
         const res = await Widget.tmdb.get("/search/collection", {
             params: { query: query, language: "zh-CN", page: 1 }
         });
         const data = res || {};
-        if (data.results && data.results.length > 0) return data.results[0];
-    } catch (e) {}
+        if (data.results && data.results.length > 0) {
+            var wanted = teaCollectionName(query);
+            var selected = data.results.find(function(item) {
+                return teaCollectionName(item.name) === wanted || teaCollectionName(item.original_name) === wanted;
+            }) || data.results[0];
+            if (selected && selected.id) teaPublicMappingSet(key, selected);
+            return selected;
+        }
+    } catch (_) {}
     return null;
 }
 
@@ -329,7 +367,7 @@ async function tvBadgeFetchDetail(id) {
     // 公共中继对电视剧详情做 6 小时边缘缓存，降低首页多行重复补查的上游压力。
     if (Widget.http && Widget.http.request) {
         try {
-            var resp = await Widget.http.request({ url: TV_BADGE_RELAY + id + "?language=zh-CN", method: "GET", timeout: 8000 });
+            var resp = await Widget.http.request({ url: TV_BADGE_RELAY + id + "?language=zh-CN", method: "GET", timeout: 8 });
             var cached = tvBadgeParseResponse(resp);
             if (cached) return cached;
         } catch (_) { /* 继续走 Rex 内置 TMDB 通道 */ }

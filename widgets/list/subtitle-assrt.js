@@ -13,7 +13,7 @@
 WidgetMetadata = {
   id: "subtitle.assrt",
   title: "高匹配字幕",
-  version: "1.1.1",
+  version: "1.1.2",
   requiredVersion: "0.0.1",
   description: "射手网(assrt.net)等多源字幕聚合，按片名/年份/季集/语言/分辨率多维度打分，匹配度最高的排在前面；zip 包自动展开为文件直链",
   author: "Tea",
@@ -94,6 +94,15 @@ function extractSeasonEpisode(text) {
   if (m2) { season = Number(m2[1]); episode = Number(m2[2]); return { season, episode }; }
   const m3 = s.match(/season\s*(\d{1,2})/i);
   if (m3) season = Number(m3[1]);
+  const singleSeason = s.match(/\bS(\d{1,2})\b/i);
+  if (!season && singleSeason) season = Number(singleSeason[1]);
+  const chineseSeason = s.match(/第\s*([零〇一二两三四五六七八九十百\d]+)\s*季/);
+  if (!season && chineseSeason) {
+    const word = chineseSeason[1], digits = { 零:0, 〇:0, 一:1, 二:2, 两:2, 三:3, 四:4, 五:5, 六:6, 七:7, 八:8, 九:9 };
+    if (/^\d+$/.test(word)) season = Number(word);
+    else if (word.includes("十")) { const parts = word.split("十"); season = (parts[0] ? digits[parts[0]] : 1) * 10 + (parts[1] ? digits[parts[1]] : 0); }
+    else season = digits[word] || null;
+  }
   const m4 = s.match(/第\s*(\d{1,3})\s*集/);
   if (m4) episode = Number(m4[1]);
   return { season, episode };
@@ -117,7 +126,7 @@ function scoreCandidate(query, cand) {
 
   // 2) 年份 0~20
   let yearScore = 0;
-  const qYear = query.year || extractYear(query.title || "");
+  const qYear = Number(query.year) || extractYear(query.title || "");
   const cYear = extractYear(cand.title || "");
   if (qYear && cYear) {
     if (cYear === qYear) yearScore = 20;
@@ -226,7 +235,7 @@ function assrtToken(params) {
 
 // 包条目归一化（包无 id/lang，用 fileid / m_langn 替代）
 function normalizeAssrtItems(subs) {
-  return (subs || []).map((it) => {
+  return (Array.isArray(subs) ? subs : []).filter(it => it && typeof it === "object").map((it) => {
     if (!it.id && it.fileid) it.id = it.fileid;
     if (!it.lang && Array.isArray(it.m_langn)) {
       const a = it.m_langn;
@@ -282,7 +291,7 @@ async function mapLimit(items, limit, fn) {
 }
 
 function assrtGet(url) {
-  return Widget.http.request({ url, method: "GET", headers: ASSRT_HEADERS, timeout: 10000 });
+  return Widget.http.request({ url, method: "GET", headers: ASSRT_HEADERS, timeout: 10 });
 }
 
 async function fetchAssrtDetail(token, id) {
@@ -328,6 +337,7 @@ async function fetchZimuzu(query, params) {
       const s = data.sub && data.sub.subs;
       if (data.status === 0 && Array.isArray(s)) {
         for (const it of s) {
+          if (!it || typeof it !== "object") continue;
           const key = String(it.id || it.fileid || "");
           if (key && !merged.has(key)) merged.set(key, it);
         }
@@ -367,14 +377,16 @@ async function fetchZimuzu(query, params) {
 
   // 深查 top3：zip 包自动展开为文件直链（每个文件一条，lang 按文件名判定）
   // 季集过滤：query 指定了季/集时，能提取出季集且不匹配的文件剔除；
-  // 若全部被剔除（该包没有目标集），回退保留全量，至少让用户可见同剧集资源
+  // 若全部明确错配则返回空；无季集信息的候选仍保留供手动选择。
   const filterBySeasonEpisode = (list) => {
     const qs = Number(query.season) || null;
     const qe = Number(query.episode) || null;
     if (!qs && !qe) return list;
     const keep = [], dropAll = [];
     for (const it of list) {
-      const se = extractSeasonEpisode(`${it.title} ${it.filename || ""}`);
+      const fileSE = extractSeasonEpisode(it.filename || "");
+      const titleSE = extractSeasonEpisode(it.title || "");
+      const se = { season: fileSE.season || titleSE.season, episode: fileSE.episode || titleSE.episode };
       if (se.season || se.episode) {
         const seasonOk = !qs || !se.season || se.season === qs;
         const episodeOk = !qe || !se.episode || se.episode === qe;
@@ -383,7 +395,7 @@ async function fetchZimuzu(query, params) {
         keep.push(it); // 无季集信息的不误杀
       }
     }
-    return keep.length ? keep : list;
+    return keep; // Explicit wrong episode/season is never reintroduced as fallback.
   };
 
   const items = [];

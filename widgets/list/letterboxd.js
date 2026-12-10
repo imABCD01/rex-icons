@@ -1,7 +1,7 @@
 WidgetMetadata = {
     id: "forward.letterboxd",
     title: "Letterboxd电影爱好者平台",
-    version: "2.5.1",
+    version: "2.5.2",
     requiredVersion: "0.0.1",
     description: "解析Letterboxd片单/演员页影片【v2.4：失败降级不炸卡——退避重试+移动UA轮换+lastGood快照+占位卡兜底，冷启动/拥塞均不报错】",
     author: "huangxd｜MakkaPakka（v2优化：Tea）",
@@ -480,8 +480,8 @@ function httpGet(url, headers, timeout) {
     return Widget.http.request({
         url: url,
         method: "GET",
-        headers: headers || { "User-Agent": UA, "Accept": "text/html,application/xhtml+xml,application/json" },
-        timeout: timeout || 10000
+        headers: (headers && headers.headers ? headers.headers : headers) || { "User-Agent": UA, "Accept": "text/html,application/xhtml+xml,application/json" },
+        timeout: timeout || 10
     });
 }
 

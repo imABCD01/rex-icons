@@ -64,7 +64,7 @@ var WidgetMetadata = {
     title: "𝙈𝙖𝙠𝙠𝙖𝙋𝙖𝙠𝙠𝙖·终极聚合",
     description: "动漫、影剧、综艺、流行风向与平台分流一网打尽",
     author: "𝙈𝙖𝙠𝙠𝙖𝙋𝙖𝙠𝙠𝙖",
-    version: "1.4.2", // Tea TV badges
+    version: "1.4.3", // Tea TV badges
     requiredVersion: "0.0.1",
     site: "https://t.me/MakkaPakkaOvO",
 
@@ -726,7 +726,7 @@ async function handleTraktList(listType, traktType, traktClientId, page) {
     if (!rawData || rawData.length === 0) return page === 1 ? [] : [];
     const promises = await mapLimit(rawData.slice(0, 20), 4, async (item, index) => {
         let subject = item.show || item.movie || item;
-        const mediaType = item.show ? "tv" : "movie";
+        const mediaType = item.show || traktType === "shows" ? "tv" : "movie";
         let stats = listType === "trending" ? `🔥 ${item.watchers || 0} 人在看` : (listType === "anticipated" ? `❤️ ${item.list_count || 0} 人想看` : `No. ${(page - 1) * 15 + index + 1}`);
         if (traktType === "all") stats = `[${mediaType === "tv" ? "剧" : "影"}] ${stats}`;
         if (!subject || !subject.ids || !subject.ids.tmdb) return null;
@@ -740,7 +740,9 @@ async function handleTraktList(listType, traktType, traktClientId, page) {
                 posterPath: d.poster_path ? `https://image.tmdb.org/t/p/w500${d.poster_path}` : "",
                 backdropPath: d.backdrop_path ? `https://image.tmdb.org/t/p/w780${d.backdrop_path}` : ""
             };
-        } catch (e) { return null; }
+        } catch (e) {
+            return { id: String(subject.ids.tmdb), tmdbId: subject.ids.tmdb, type: "tmdb", mediaType, title: subject.title, subTitle: stats, description: "详情暂不可用" };
+        }
     });
     return promises.filter(Boolean);
 }
@@ -788,7 +790,7 @@ async function fetchDoubanAndMap(tag, type, page) {
                 posterPath: item.cover
             };
             const tmdb = await searchTmdbForDouban(item.title, type);
-            if (!tmdb) return null;
+            if (!tmdb) return { ...finalItem, type: "text", description: "TMDB 暂未匹配，暂不提供详情导航。" };
             mergeDoubanTmdb(finalItem, tmdb);
             return finalItem;
         });
@@ -815,7 +817,7 @@ async function loadPlatformMatrixTeaBase(params = {}) {
         else if (category === "tv_drama") queryParams.without_genres = "16,10764,10767";
         return await loadPlatformMatrixData("tv", queryParams);
     } else if (category === "movie") {
-        const usMap = { "213":"8", "2739":"337", "49":"1899|15", "2552":"350" };
+        const usMap = { "213":"8", "2739":"337", "49":"1899", "2552":"350" };
         queryParams.watch_region = "US"; queryParams.with_watch_providers = usMap[platformId];
         return await loadPlatformMatrixData("movie", queryParams);
     }
@@ -857,7 +859,7 @@ function superGet(url, options = {}) {
         method: "GET",
         headers: options.headers || { "User-Agent": "Mozilla/5.0" },
         params: options.params,
-        timeout: options.timeout || 10000
+        timeout: options.timeout || 10
     });
 }
 
@@ -883,11 +885,14 @@ async function loadOfficialTop10TeaBase(params = {}) {
     const region = params.sort_by || "united-states";
     const platform = params.platform || "netflix";
     const mediaType = params.mediaType || "tv";
-    const cacheKey = `top10_result_${platform}_${region}_${mediaType}`;
+    const page = Math.max(1, parseInt(params.page, 10) || 1);
+    if (page > 1) return []; // Top10 是有限榜单，翻页不重复。
+    const language = params.language || "zh-CN";
+    const cacheKey = "top10_result_v2_" + JSON.stringify([platform, region, mediaType, language, page]);
     const cached = superReadCache(cacheKey, 6 * 3600000);
     if (cached && Array.isArray(cached.data)) return cached.data;
 
-    const circuitKey = `top10_flix_failure_${platform}_${region}_${mediaType}`;
+    const circuitKey = `top10_flix_failure_${platform}_${region}_${mediaType}_${language}`;
     const circuit = superReadCache(circuitKey, 6 * 3600000);
     let titles = [];
     if (!circuit || circuit.data !== true) {
@@ -897,17 +902,17 @@ async function loadOfficialTop10TeaBase(params = {}) {
 
     if (titles.length === 0) {
         // 明确标识这是平台热门降级，不冒充 FlixPatrol 官方 Top10。
-        const fallback = await fetchTmdbFallback_Top10(platform, region, mediaType);
+        const fallback = await fetchTmdbFallback_Top10(platform, region, mediaType, language);
         if (fallback.length) superWriteCache(cacheKey, fallback);
         return fallback;
     }
 
     const results = await mapLimit(titles.slice(0, 10), 4, (title, index) =>
-        searchTmdbForTop10(title, mediaType, index + 1)
+        searchTmdbForTop10(title, mediaType, index + 1, language)
     );
     const finalItems = results.filter(r => r !== null);
     if (finalItems.length === 0) {
-        return [{ id: "error", title: "匹配失败", description: "获取了榜单但TMDB无数据", type: "text" }];
+        return await fetchTmdbFallback_Top10(platform, region, mediaType, language);
     }
     superWriteCache(cacheKey, finalItems);
     return finalItems;
@@ -951,9 +956,9 @@ async function fetchFlixPatrolData(platform, region, mediaType) {
     } catch (e) { return []; }
 }
 
-async function searchTmdbForTop10(queryTitle, mediaType, rank) {
+async function searchTmdbForTop10(queryTitle, mediaType, rank, language = "zh-CN") {
     try {
-        const data = await Widget.tmdb.get(`/search/${mediaType}`, { params: { query: queryTitle.trim(), language: "zh-CN", page: 1 } });
+        const data = await Widget.tmdb.get(`/search/${mediaType}`, { params: { query: queryTitle.trim(), language, page: 1 } });
         if (data && data.results && data.results.length > 0) {
             let item = data.results[0];
             const date = item.first_air_date || item.release_date || "";
@@ -969,16 +974,16 @@ async function searchTmdbForTop10(queryTitle, mediaType, rank) {
     } catch (e) {} return null;
 }
 
-async function fetchTmdbFallback_Top10(platform, region, mediaType) {
-    const providerMap = { "netflix": "8", "disney": "337", "hbo": "1899|118", "apple-tv": "350", "amazon-prime": "119" };
+async function fetchTmdbFallback_Top10(platform, region, mediaType, language = "zh-CN") {
+    const providerMap = { "netflix": "8", "disney": "337", "hbo": "1899", "apple-tv": "350", "amazon-prime": "9" };
     const regionMap = { "united-states": "US", "south-korea": "KR", "taiwan": "TW", "hong-kong": "HK", "japan": "JP", "united-kingdom": "GB", "world": "US" };
     try {
-        const data = await Widget.tmdb.get(`/discover/${mediaType}`, { params: { watch_region: regionMap[region] || "US", with_watch_providers: providerMap[platform] || "8", sort_by: "popularity.desc", page: 1, language: "zh-CN" } });
+        const data = await Widget.tmdb.get(`/discover/${mediaType}`, { params: { watch_region: regionMap[region] || "US", with_watch_providers: providerMap[platform] || "8", sort_by: "popularity.desc", page: 1, language } });
         return (data.results || []).slice(0, 10).map((item, index) => {
             const date = item.first_air_date || item.release_date || "";
             return {
                 id: String(item.id), tmdbId: parseInt(item.id), type: "tmdb", mediaType: mediaType, title: item.name || item.title,
-                releaseDate: date, year: date.substring(0, 4), genreTitle: getGlobalGenreText(item.genre_ids), subTitle: `TOP ${index + 1} · 平台热门`,
+                releaseDate: date, year: date.substring(0, 4), genreTitle: getGlobalGenreText(item.genre_ids), subTitle: `TMDB 平台热门 · ${regionMap[region] || "US"}${region === "world" ? "（美国区，全球榜不可用）" : "区"}`,
                 posterPath: item.poster_path ? `https://image.tmdb.org/t/p/w500${item.poster_path}` : "", backdropPath: item.backdrop_path ? `https://image.tmdb.org/t/p/w780${item.backdrop_path}` : "",
                 description: item.overview || ""
             };
@@ -1385,6 +1390,11 @@ function toRexTmdbIdentities(items) {
         const tmdbId = Number(item.tmdbId || item.id);
         if (!tmdbId || !["movie", "tv"].includes(mediaType)) return null;
         const identity = { id: `${mediaType}.${tmdbId}`, type: "tmdb" };
+        // 降级来源必须穿过原生身份层；不能把美国区热门展示成全球榜。
+        if (typeof item.subTitle === "string" && item.subTitle.indexOf("TMDB 平台热门") === 0) {
+            identity.subTitle = item.subTitle;
+            identity.description = item.subTitle + "\n" + (item.description || "");
+        }
         // 原生身份跳转保持不变，仅把电视剧角标字段带过压缩层。
         if (typeof item.durationText === "string" && item.durationText) identity.durationText = item.durationText;
         return identity;
@@ -1448,7 +1458,7 @@ async function tvBadgeFetchDetail(id) {
     // 公共中继对电视剧详情做 6 小时边缘缓存，降低首页多行重复补查的上游压力。
     if (Widget.http && Widget.http.request) {
         try {
-            var resp = await Widget.http.request({ url: TV_BADGE_RELAY + id + "?language=zh-CN", method: "GET", timeout: 8000 });
+            var resp = await Widget.http.request({ url: TV_BADGE_RELAY + id + "?language=zh-CN", method: "GET", timeout: 8 });
             var cached = tvBadgeParseResponse(resp);
             if (cached) return cached;
         } catch (_) { /* 继续走 Rex 内置 TMDB 通道 */ }

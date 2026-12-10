@@ -3,7 +3,7 @@ WidgetMetadata = {
     title: "探索发现 | 惊喜推荐",
     author: "𝙈𝙖𝙠𝙠𝙖𝙋𝙖𝙠𝙠𝙖",
     description: "聚合【今天看什么】、【Trakt惊喜推荐】与【那年今日】、一站式发现好片。",
-    version: "1.1.2", // Tea: 年份 分类 / 分类 • N周年🏆，使用原生普通字体
+    version: "1.1.3", // Tea: 年份 分类 / 分类 • N周年🏆，使用原生普通字体
     requiredVersion: "0.0.1",
     site: "https://t.me/MakkaPakkaOvO",
 
@@ -304,6 +304,8 @@ async function loadHistoryTodayTeaBase(params = {}) {
 // A. 那年今日
 async function fetchMovieForDate(year, month, day, region, diff) {
     const dateStr = `${year}-${month}-${day}`;
+    const validDate = new Date(dateStr + "T00:00:00Z");
+    if (!Number.isFinite(validDate.getTime()) || validDate.toISOString().slice(0, 10) !== dateStr) return [];
     const queryParams = {
         language: "zh-CN", include_adult: false, page: 1,
         "primary_release_date.gte": dateStr, "primary_release_date.lte": dateStr
@@ -331,7 +333,7 @@ async function fetchLastWatched(username, type, clientId) {
     try {
         const res = await Widget.http.request({ url, method: "GET",
             headers: { "Content-Type": "application/json", "trakt-api-version": "2", "trakt-api-key": clientId },
-            timeout: 5000
+            timeout: 5
         });
         const data = res.data || [];
         if (data.length > 0) {
@@ -347,7 +349,7 @@ async function fetchUniqueHistory(username, clientId) {
     try {
         const res = await Widget.http.request({ url, method: "GET",
             headers: { "Content-Type": "application/json", "trakt-api-version": "2", "trakt-api-key": clientId },
-            timeout: 5000
+            timeout: 5
         });
         const data = res.data || [];
         const uniqueMap = new Map();
@@ -455,7 +457,7 @@ async function tvBadgeFetchDetail(id) {
     // 公共中继对电视剧详情做 6 小时边缘缓存，降低首页多行重复补查的上游压力。
     if (Widget.http && Widget.http.request) {
         try {
-            var resp = await Widget.http.request({ url: TV_BADGE_RELAY + id + "?language=zh-CN", method: "GET", timeout: 8000 });
+            var resp = await Widget.http.request({ url: TV_BADGE_RELAY + id + "?language=zh-CN", method: "GET", timeout: 8 });
             var cached = tvBadgeParseResponse(resp);
             if (cached) return cached;
         } catch (_) { /* 继续走 Rex 内置 TMDB 通道 */ }

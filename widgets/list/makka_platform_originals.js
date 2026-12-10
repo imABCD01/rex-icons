@@ -3,7 +3,7 @@ WidgetMetadata = {
   title: "流媒体·独家原创Pro（更新时间版）",
   author: "𝙈𝙖𝙠𝙠𝙖𝙋𝙖𝙠𝙠𝙖",
   description: "各平台独播剧，支持右上角快捷切换出品平台。",
-  version: "1.1.1", // 追更详情有界并发、6 小时缓存与基础项降级
+  version: "1.1.2", // 追更详情有界并发、6 小时缓存与基础项降级
   requiredVersion: "0.0.1",
   site: "https://t.me/MakkaPakkaOvO",
   modules: [
@@ -89,12 +89,14 @@ const GENRE_MAP = {
 // 工具函数
 // ==========================================
 
+function localDateStr() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
 function formatShortDate(dateStr) {
-    if (!dateStr) return "";
-    const date = new Date(dateStr);
-    const m = (date.getMonth() + 1).toString().padStart(2, '0');
-    const d = date.getDate().toString().padStart(2, '0');
-    return `${m}-${d}`;
+    // TMDB日期是无时区日历日期，不能经UTC解析再用本地getDate。
+    return /^\d{4}-\d{2}-\d{2}/.test(dateStr || "") ? dateStr.slice(5, 10) : "";
 }
 
 function getGenreName(ids) {
@@ -116,13 +118,19 @@ async function mapLimit(items, limit, fn) {
 }
 
 async function fetchTvDetail(id) {
-  const key = `platform_originals_tv_${id}`;
+  const key = `platform_originals_tmdb_tv_zh-CN_${localDateStr()}_${id}`;
   try {
     const cached = Widget.storage.get(key);
     if (cached && Date.now() - cached.t < 21600000) return cached.data;
   } catch (e) {}
   const data = await Widget.tmdb.get(`/tv/${id}`, { params: { language: "zh-CN" } });
-  try { Widget.storage.set(key, { t: Date.now(), data }); } catch (e) {}
+  if (data && data.id) try {
+    Widget.storage.set(key, { t: Date.now(), data });
+    const index = (Widget.storage.get("platform_originals_detail_v1_index") || []).filter(k => k !== key);
+    index.push(key);
+    while (index.length > 80) Widget.storage.remove(index.shift());
+    Widget.storage.set("platform_originals_detail_v1_index", index);
+  } catch (e) {}
   return data;
 }
 
@@ -130,12 +138,12 @@ async function fetchTvDetail(id) {
 // 主逻辑
 // ==========================================
 
-async function loadPlatformOriginals(params) {
+async function loadPlatformOriginals(params = {}) {
   // 👈 逻辑接管：从 sort_by 获取出品平台 ID
   const networkId = params.sort_by || "213";
   const contentType = params.contentType || "tv";
   const sortBy = params.sortBy || "popularity.desc";
-  const page = params.page || 1;
+  const page = Math.max(1, parseInt(params.page, 10) || 1);
 
   let endpoint = "/discover/tv";
   let queryParams = {
@@ -147,6 +155,12 @@ async function loadPlatformOriginals(params) {
 
   if (contentType === "movie") {
     endpoint = "/discover/movie";
+    // TMDB电影不支持with_networks；明确使用美国区平台片库筛选。
+    const providers = { "2552": "350" }; // 本次仅验证Apple美国区片库；其他平台待官方映射可达后启用。
+    if (!providers[networkId]) return page === 1 ? [{ id: "unsupported_movie_platform", type: "text", title: "该平台电影片库暂未核实", description: "请切换为剧集；本次只核实了Apple美国区电影片库。" }] : [];
+    delete queryParams.with_networks;
+    queryParams.watch_region = "US";
+    queryParams.with_watch_providers = providers[networkId];
     if (sortBy === "first_air_date.desc") queryParams.sort_by = "release_date.desc";
     else if (sortBy === "next_episode" || sortBy === "daily_airing") queryParams.sort_by = "popularity.desc"; 
     else queryParams.sort_by = sortBy;
@@ -157,7 +171,7 @@ async function loadPlatformOriginals(params) {
 
     // 排序预处理
     if (sortBy === "daily_airing") {
-        const today = new Date().toISOString().split("T")[0]; 
+        const today = localDateStr(); 
         queryParams["air_date.gte"] = today;
         queryParams["air_date.lte"] = today;
         queryParams.sort_by = "popularity.desc";
@@ -169,8 +183,22 @@ async function loadPlatformOriginals(params) {
     }
   }
 
+  const cacheKey = JSON.stringify(["tmdb", endpoint, queryParams]);
+  let cache = {};
+  try { cache = Widget.storage.get("platform_originals_discover_v1") || {}; } catch (_) {}
   try {
-    const res = await Widget.tmdb.get(endpoint, { params: queryParams });
+    let res;
+    try {
+      res = await Widget.tmdb.get(endpoint, { params: queryParams });
+      if (res && Array.isArray(res.results) && res.results.length) {
+        cache[cacheKey] = { t: Date.now(), data: res };
+        Object.keys(cache).sort((a,b) => cache[b].t - cache[a].t).slice(24).forEach(k => { delete cache[k]; });
+        try { Widget.storage.set("platform_originals_discover_v1", cache); } catch (_) {}
+      }
+    } catch (e) {
+      if (!cache[cacheKey] || Date.now() - cache[cacheKey].t >= 3600000) throw e;
+      res = cache[cacheKey].data;
+    }
     const items = res?.results || [];
 
     if (items.length === 0) {
@@ -202,7 +230,9 @@ async function loadPlatformOriginals(params) {
                 if (detail) {
                     const nextEp = detail.next_episode_to_air;
                     const lastEp = detail.last_episode_to_air;
-                    let targetEp = nextEp || lastEp;
+                    const today = localDateStr();
+                    const todayEp = [lastEp, nextEp].find(ep => ep && ep.air_date === today);
+                    let targetEp = todayEp || nextEp || lastEp;
                     
                     if (targetEp) {
                         sortDate = targetEp.air_date || sortDate; 
@@ -252,7 +282,7 @@ async function loadPlatformOriginals(params) {
     let finalItems = processedItems;
     
     if (sortBy === "next_episode" && contentType !== "movie") {
-        const today = new Date().toISOString().split("T")[0];
+        const today = localDateStr();
 
         finalItems.sort((a, b) => {
             const dateA = a._sortDate;
@@ -296,7 +326,7 @@ function buildCard(item, contentType) {
         genreTitle: item._displaySubtitle, 
         subTitle: item._displaySubtitle,
         
-        description: `${item._displaySubtitle} · ⭐ ${scoreNum}\n${item.overview || "暂无简介"}`,
+        description: `${isMovie ? "TMDB 美国区 Apple TV 平台片库（非独播原创认证）\n" : ""}${item._displaySubtitle} · ⭐ ${scoreNum}\n${item.overview || "暂无简介"}`,
         
         posterPath: item.poster_path ? `https://image.tmdb.org/t/p/w500${item.poster_path}` : "",
         backdropPath: item.backdrop_path ? `https://image.tmdb.org/t/p/w780${item.backdrop_path}` : "",

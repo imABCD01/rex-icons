@@ -3,7 +3,7 @@ WidgetMetadata = {
     title: "全球综艺追更热度榜",
     author: "𝙈𝙖𝙠𝙠𝙖𝙋𝙖𝙠𝙠𝙖",
     description: "综艺更新时间表，热度榜",
-    version: "2.0.5", // 热榜免详情 N+1；日历有界并发与基础项降级
+    version: "2.0.6", // 热榜免详情 N+1；日历有界并发与基础项降级
     requiredVersion: "0.0.1",
     site: "https://t.me/MakkaPakkaOvO",
 
@@ -76,6 +76,24 @@ function padZero(num) {
     return String(num).padStart(2, '0');
 }
 
+async function varietyTvDetail(id) {
+    const key = `variety_tmdb_tv_zh-CN_${getTodayStr()}_${id}`;
+    try {
+        const cached = Widget.storage.get(key);
+        // 与原有日历30分钟刷新保持一致，不套用其他模块TTL。
+        if (cached && Date.now() - cached.t < 1800000) return cached.data;
+    } catch (_) {}
+    const data = await Widget.tmdb.get(`/tv/${id}`, { params: { language: "zh-CN" } });
+    if (data && data.id) try {
+        Widget.storage.set(key, { t: Date.now(), data });
+        const index = (Widget.storage.get("variety_detail_v1_index") || []).filter(k => k !== key);
+        index.push(key);
+        while (index.length > 80) Widget.storage.remove(index.shift());
+        Widget.storage.set("variety_detail_v1_index", index);
+    } catch (_) {}
+    return data;
+}
+
 // 获取今天 (YYYY-MM-DD) - 用于比较
 function getTodayStr() {
     const d = new Date();
@@ -98,9 +116,11 @@ function getFutureDateStr(days) {
 // =========================================================================
 
 async function loadVarietyUltimate(params = {}) {
-    const { listType = "calendar", region = "all", days = "14", page = 1 } = params;
+    const { listType = "calendar", region = "all", days = "14" } = params;
+    const page = Math.max(1, parseInt(params.page, 10) || 1);
 
-    const todayStr = getTodayStr(); // 获取今天的日期字符串 (2026-02-23)
+    const todayStr = getTodayStr();
+    const endDate = getFutureDateStr(days);
 
     let discoverUrl = `/discover/tv`;
     let queryParams = {
@@ -120,14 +140,27 @@ async function loadVarietyUltimate(params = {}) {
 
     // === 📅 步骤1：初步筛选 ===
     if (listType === "calendar") {
-        const endDate = getFutureDateStr(days);
         // API 查询时，gte 设为今天
         queryParams["air_date.gte"] = todayStr;
         queryParams["air_date.lte"] = endDate;
     }
 
+    const cacheKey = JSON.stringify(["tmdb", discoverUrl, queryParams]);
+    let cache = {};
+    try { cache = Widget.storage.get("variety_discover_v1") || {}; } catch (_) {}
     try {
-        const res = await Widget.tmdb.get(discoverUrl, { params: queryParams });
+        let res;
+        try {
+            res = await Widget.tmdb.get(discoverUrl, { params: queryParams });
+            if (res && Array.isArray(res.results) && res.results.length) {
+                cache[cacheKey] = { t: Date.now(), data: res };
+                Object.keys(cache).sort((a,b) => cache[b].t - cache[a].t).slice(24).forEach(k => { delete cache[k]; });
+                try { Widget.storage.set("variety_discover_v1", cache); } catch (_) {}
+            }
+        } catch (e) {
+            if (!cache[cacheKey] || Date.now() - cache[cacheKey].t >= 1800000) throw e;
+            res = cache[cacheKey].data;
+        }
         const rawResults = res.results || [];
 
         if (rawResults.length === 0) return [];
@@ -141,38 +174,35 @@ async function loadVarietyUltimate(params = {}) {
             }
 
             try {
-                const detail = await Widget.tmdb.get(`/tv/${item.id}`, {
-                    params: { language: "zh-CN" }
-                });
+                const detail = await varietyTvDetail(item.id);
                 const nextEp = detail.next_episode_to_air;
                 const lastEp = detail.last_episode_to_air;
                 let sortDate = "1900-01-01";
                 let epString = "";
 
-                if (nextEp) {
-                    sortDate = nextEp.air_date;
-                    epString = `S${padZero(nextEp.season_number)}-E${padZero(nextEp.episode_number)}`;
-                } else if (lastEp) {
-                    sortDate = lastEp.air_date;
-                    epString = `S${padZero(lastEp.season_number)}-E${padZero(lastEp.episode_number)}`;
+                // last 可能是今天而 next 已指向下周；先取窗口内最近一集。
+                const episode = [nextEp, lastEp].filter(ep => ep && ep.air_date >= todayStr && ep.air_date <= endDate)
+                    .sort((a, b) => a.air_date.localeCompare(b.air_date))[0];
+                if (episode) {
+                    sortDate = episode.air_date;
+                    epString = `S${padZero(episode.season_number)}-E${padZero(episode.episode_number)}`;
                 } else {
-                    sortDate = item.first_air_date;
+                    sortDate = item.first_air_date || "";
                     epString = "首播";
                 }
-
-                if (listType === "calendar" && (!sortDate || sortDate < todayStr)) return null;
+                if (!sortDate || sortDate < todayStr || sortDate > endDate) return null;
                 return { detail, sortDate, epString };
             } catch (e) {
                 // 单部详情失败时使用 discover 基础信息，不再无声丢掉整项。
-                const fallbackDate = item.first_air_date || "";
-                if (listType === "calendar" && (!fallbackDate || fallbackDate < todayStr)) return null;
-                return { detail: item, sortDate: fallbackDate, epString: "" };
+                return { detail: item, sortDate: "", epString: "排期待确认" };
             }
         })).filter(Boolean);
 
         // === 📅 步骤3：排序 (今天 -> 未来) ===
         if (listType === "calendar") {
             detailedItems.sort((a, b) => {
+                if (!a.sortDate) return b.sortDate ? 1 : 0;
+                if (!b.sortDate) return -1;
                 if (a.sortDate === b.sortDate) return 0;
                 return a.sortDate > b.sortDate ? 1 : -1; 
             });
@@ -210,7 +240,7 @@ async function loadVarietyUltimate(params = {}) {
                 
                 posterPath: detail.poster_path ? `https://image.tmdb.org/t/p/w500${detail.poster_path}` : "",
                 backdropPath: detail.backdrop_path ? `https://image.tmdb.org/t/p/w780${detail.backdrop_path}` : "",
-                description: `📅 播出时间: ${sortDate}\n${detail.overview || "暂无简介"}`,
+                description: `📅 播出时间: ${sortDate || "排期待确认"}\n${detail.overview || "暂无简介"}`,
                 rating: parseFloat(ratingNum),
                 
                 // 核心字段回归

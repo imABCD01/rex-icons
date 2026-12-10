@@ -3,7 +3,7 @@ WidgetMetadata = {
     title: "IMDb热榜",
     author: "𝙈𝙖𝙠𝙠𝙖𝙋𝙖𝙠𝙠𝙖",
     description: "IMDb全球榜单，支持日/周维度切换。",
-    version: "1.0.6", // 图片域名迁移；电影/剧集双源允许单源降级
+    version: "1.0.7", // 图片域名迁移；电影/剧集双源允许单源降级
     requiredVersion: "0.0.1",
     site: "https://t.me/MakkaPakkaOvO",
     globalParams: [],
@@ -140,14 +140,13 @@ async function loadImdbList(params) {
                 const resM = resultM.status === "fulfilled" ? resultM.value : null;
                 const resT = resultT.status === "fulfilled" ? resultT.value : null;
                 if (!resM && !resT) throw new Error("电影与剧集榜单均请求失败");
-                const movies = resM ? (resM.results || []).map(i => buildItem(i, "movie")) : [];
-                const tvs = resT ? (resT.results || []).map(i => buildItem(i, "tv")) : [];
-                
-                // 混合排序
-                items = [...movies, ...tvs].sort((a, b) => {
-                    if (category === "top_rated") return parseFloat(b.rating) - parseFloat(a.rating);
-                    return 0; // Popular 本身没有统一标准值，简单合并
-                }).slice(0, 20);
+                const rawMovies = resM ? (resM.results || []).map(i => ({ item: i, mediaType: "movie" })) : [];
+                const rawTvs = resT ? (resT.results || []).map(i => ({ item: i, mediaType: "tv" })) : [];
+                // Sort both populations before truncating; movies-first concatenation hides the TV half.
+                const rankField = category === "top_rated" ? "vote_average" : "popularity";
+                items = [...rawMovies, ...rawTvs].sort((a, b) =>
+                    (Number(b.item[rankField]) || 0) - (Number(a.item[rankField]) || 0)
+                ).slice(0, 20).map(row => buildItem(row.item, row.mediaType));
             } else {
                 const res = await Widget.tmdb.get(`/${mediaType}/${category}`, { 
                     params: { language: "zh-CN", page: page } 

@@ -9,7 +9,7 @@ var WidgetMetadata = {
     title: "全球影视平台ALL IN ONE",
     description: "全网最全的频道聚合：覆盖爱优腾、网飞、HBO、韩国tvN及各大卫视",
     author: "𝙈𝙖𝙠𝙠𝙖𝙋𝙖𝙠𝙠𝙖",
-    version: "1.2.8", // Tea cover fallback: 首条无横图时启用最近的有效封面
+    version: "1.2.9", // Tea cover fallback: 首条无横图时启用最近的有效封面
     requiredVersion: "0.0.1",
     site: "https://t.me/MakkaPakkaOvO",
     modules: [
@@ -289,7 +289,7 @@ async function tvBadgeFetchDetail(id) {
     // 公共中继对电视剧详情做 6 小时边缘缓存，降低首页多行重复补查的上游压力。
     if (Widget.http && Widget.http.request) {
         try {
-            var resp = await Widget.http.request({ url: TV_BADGE_RELAY + id + "?language=zh-CN", method: "GET", timeout: 8000 });
+            var resp = await Widget.http.request({ url: TV_BADGE_RELAY + id + "?language=zh-CN", method: "GET", timeout: 8 });
             var cached = tvBadgeParseResponse(resp);
             if (cached) return cached;
         } catch (_) { /* 继续走 Rex 内置 TMDB 通道 */ }

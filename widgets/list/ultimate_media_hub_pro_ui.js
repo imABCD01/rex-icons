@@ -3,7 +3,7 @@ WidgetMetadata = {
     title: "全球影视 | 分流聚合",
     author: "𝙈𝙖𝙠𝙠𝙖𝙋𝙖𝙠𝙠𝙖",
     description: "集大成之作：Trakt/豆瓣/平台分流，全线支持【日期•类型】展示。",
-    version: "1.3.5", // 外部请求真实超时、详情/映射有界并发、全类型降级补全
+    version: "1.3.6", // 外部请求真实超时、详情/映射有界并发、全类型降级补全
     requiredVersion: "0.0.1",
     site: "https://t.me/MakkaPakkaOvO",
     // 1. 全局参数 (仅剩 Trakt ID，且选填)
@@ -164,7 +164,7 @@ async function loadTrendHub(params = {}) {
     // 👈 逻辑接管：从 params.sort_by 中提取榜单源 source
     const source = params.sort_by || "trakt_trending";
     const { traktType = "all" } = params;
-    const page = params.page || 1; 
+    const page = Math.max(1, parseInt(params.page, 10) || 1); 
     const traktClientId = params.traktClientId || DEFAULT_TRAKT_ID;
 
     // --- Trakt (支持混合模式) ---
@@ -207,7 +207,7 @@ async function loadTrendHub(params = {}) {
         // 2. 处理数据
         const promises = await mapLimit(rawData.slice(0, 20), 4, async (item, index) => {
             let subject = item.show || item.movie || item;
-            const mediaType = item.show ? "tv" : "movie";
+            const mediaType = item.show || traktType === "shows" ? "tv" : "movie";
             
             let rank = (page - 1) * 15 + index + 1;
             let stats = "";
@@ -251,7 +251,7 @@ async function loadPlatformMatrix(params = {}) {
     // 👈 逻辑接管：从 params.sort_by 中提取平台 platformId
     const platformId = params.sort_by || "2007";
     const { category = "tv_drama", sort = "popularity.desc" } = params;
-    const page = params.page || 1;
+    const page = Math.max(1, parseInt(params.page, 10) || 1);
 
     const foreignPlatforms = ["213", "2739", "49", "2552"];
     if (category === "movie" && !foreignPlatforms.includes(platformId)) {
@@ -275,7 +275,7 @@ async function loadPlatformMatrix(params = {}) {
         return await fetchTmdbDiscover("tv", queryParams);
 
     } else if (category === "movie") {
-        const usMap = { "213":"8", "2739":"337", "49":"1899|15", "2552":"350" };
+        const usMap = { "213":"8", "2739":"337", "49":"1899", "2552":"350" };
         queryParams.watch_region = "US";
         queryParams.with_watch_providers = usMap[platformId];
         
@@ -300,18 +300,63 @@ async function mapLimit(items, limit, fn) {
     return ret;
 }
 
-function umhGet(url, headers) {
+function umhGet(url, options = {}) {
     return Widget.http.request({
-        url,
-        method: "GET",
-        headers: headers || { "User-Agent": "Mozilla/5.0" },
-        timeout: 10000
+        url, method: "GET",
+        headers: options.headers || { "User-Agent": "Mozilla/5.0" },
+        timeout: 10
     });
+}
+
+// 正结果持久缓存；详情/搜索按源、媒体路径、语言、全部请求参数隔离。
+async function umhTmdb(api, params, ttl, source = "tmdb") {
+    const sorted = {};
+    Object.keys(params).sort().forEach(k => { sorted[k] = params[k]; });
+    const key = "umh_tmdb_v1_" + JSON.stringify([source, api.replace(/^\//, ""), sorted]);
+    try {
+        const saved = Widget.storage.get(key);
+        if (saved && Date.now() - saved.t < ttl) return saved.data;
+    } catch (_) {}
+    const data = await Widget.tmdb.get(api, { params });
+    if (data && (data.id || (Array.isArray(data.results) && data.results.length))) {
+        try {
+            Widget.storage.set(key, { t: Date.now(), data });
+            const index = (Widget.storage.get("umh_tmdb_v1_index") || []).filter(k => k !== key);
+            index.push(key);
+            while (index.length > 96) Widget.storage.remove(index.shift());
+            Widget.storage.set("umh_tmdb_v1_index", index);
+        } catch (_) {}
+    }
+    return data;
+}
+
+function umhUnmatched(item) {
+    return { ...item, type: "text", description: "TMDB 暂未匹配，暂不提供详情导航。\n" + (item.description || "") };
+}
+
+async function umhDiscover(mediaType, params) {
+    const sorted = {};
+    Object.keys(params).sort().forEach(k => { sorted[k] = params[k]; });
+    const key = JSON.stringify(["tmdb", mediaType, sorted]);
+    let bucket = {};
+    try { bucket = Widget.storage.get("umh_discover_v1") || {}; } catch (_) {}
+    try {
+        const data = await Widget.tmdb.get(`/discover/${mediaType}`, { params });
+        if (data && Array.isArray(data.results) && data.results.length) {
+            bucket[key] = { t: Date.now(), data };
+            Object.keys(bucket).sort((a, b) => bucket[b].t - bucket[a].t).slice(24).forEach(k => { delete bucket[k]; });
+            try { Widget.storage.set("umh_discover_v1", bucket); } catch (_) {}
+        }
+        return data;
+    } catch (e) {
+        if (bucket[key] && Date.now() - bucket[key].t < 3600000) return bucket[key].data;
+        throw e;
+    }
 }
 
 async function fetchTmdbDiscover(mediaType, params) {
     try {
-        const res = await Widget.tmdb.get(`/discover/${mediaType}`, { params });
+        const res = await umhDiscover(mediaType, params);
         const data = res || {};
         if (!data.results || data.results.length === 0) return params.page === 1 ? [{ id: "empty", type: "text", title: "暂无数据" }] : [];
         
@@ -338,7 +383,7 @@ async function fetchTmdbDiscover(mediaType, params) {
 
 async function fetchTmdbDetail(id, type, stats, title) {
     try {
-        const d = await Widget.tmdb.get(`/${type}/${id}`, { params: { language: "zh-CN" } });
+        const d = await umhTmdb(`/${type}/${id}`, { language: "zh-CN" }, 21600000);
         const date = d.first_air_date || d.release_date || "";
         const genreText = (d.genres || []).map(g => g.name).slice(0, 3).join(" / ");
         
@@ -355,21 +400,23 @@ async function fetchTmdbDetail(id, type, stats, title) {
             subTitle: stats,
             desc: d.overview // 这里正常传入了简介
         });
-    } catch (e) { return null; }
+    } catch (e) { return buildItem({ id, tmdbId: id, type, title, subTitle: stats, desc: "详情暂不可用" }); }
 }
 
-async function searchTmdb(query, type) {
+async function searchTmdb(query, type, source = "public", year = "") {
     const q = query.replace(/第[一二三四五六七八九十\d]+[季章]/g, "").trim();
     try {
-        const res = await Widget.tmdb.get(`/search/${type}`, { 
-            params: { query: encodeURIComponent(q), language: "zh-CN" } 
-        });
+        const params = { query: q, language: "zh-CN" };
+        if (/^\d{4}$/.test(String(year))) params[type === "tv" ? "first_air_date_year" : "year"] = String(year);
+        const res = await umhTmdb(`/search/${type}`, params, 7 * 86400000, source);
         return (res.results || [])[0];
     } catch (e) { return null; }
 }
 
 // --- 更新：支持混合平台数据的排版融合 ---
 function mergeTmdb(target, source) {
+    target.type = "tmdb";
+    delete target.link;
     target.id = String(source.id);
     target.tmdbId = source.id;
     target.posterPath = source.poster_path ? `https://image.tmdb.org/t/p/w500${source.poster_path}` : target.posterPath;
@@ -414,16 +461,16 @@ async function fetchDoubanAndMap(tag, type, page) {
         const promises = await mapLimit(list, 4, async (item, i) => {
             // 【修复点3】兜底 description，防止没搜到 TMDB 数据时没有简介占位
             let finalItem = { 
-                id: `db_${item.id}`, type: "tmdb", mediaType: type, 
+                id: `db_${item.id}`, type: "text", mediaType: type, 
                 title: item.title, 
                 subTitle: `豆瓣🫛 ${item.rate}`, 
                 description: `豆瓣 ${item.rate}\n暂无简介`, // 预设的占位格式
                 genreTitle: type === "tv" ? "剧集" : "电影",
                 posterPath: item.cover 
             };
-            const tmdb = await searchTmdb(item.title, type);
+            const tmdb = await searchTmdb(item.title, type, "douban", String(item.year || ""));
             if (tmdb) mergeTmdb(finalItem, tmdb); 
-            return finalItem;
+            return tmdb ? finalItem : umhUnmatched(finalItem);
         });
         return promises;
     } catch (e) { return [{ id: "err", type: "text", title: "豆瓣连接失败" }]; }
@@ -445,16 +492,16 @@ async function fetchBilibiliRank(type, page) {
             const rank = start + i + 1;
             // 【修复点3】兜底 description
             let finalItem = { 
-                id: `bili_${rank}`, type: "tmdb", mediaType: "tv", 
+                id: `bili_${rank}`, type: "text", mediaType: "tv", 
                 title: item.title, 
                 subTitle: item.new_ep?.index_show || "热播中", 
                 description: `${item.new_ep?.index_show || "热播中"}\n暂无简介`, // 预设的占位格式
                 genreTitle: "剧集",
                 posterPath: item.cover 
             };
-            const tmdb = await searchTmdb(item.title, "tv");
+            const tmdb = await searchTmdb(item.title, "tv", "bilibili");
             if (tmdb) mergeTmdb(finalItem, tmdb);
-            return finalItem;
+            return tmdb ? finalItem : umhUnmatched(finalItem);
         });
         return promises;
     } catch (e) { return [{ id: "err", type: "text", title: "B站连接失败" }]; }
@@ -471,16 +518,16 @@ async function fetchBangumiDaily() {
             const name = item.name_cn || item.name;
             // 【修复点3】兜底 description
             let finalItem = { 
-                id: `bgm_${item.id}`, type: "tmdb", mediaType: "tv", 
+                id: `bgm_${item.id}`, type: "text", mediaType: "tv", 
                 title: name, 
                 subTitle: item.name, 
                 description: `${item.name}\n暂无简介`, // 预设的占位格式
                 genreTitle: "剧集",
                 posterPath: item.images?.large 
             };
-            const tmdb = await searchTmdb(name, "tv");
+            const tmdb = await searchTmdb(name, "tv", "bangumi", String(item.air_date || "").slice(0, 4));
             if (tmdb) mergeTmdb(finalItem, tmdb);
-            return finalItem;
+            return tmdb ? finalItem : umhUnmatched(finalItem);
         });
         return promises;
     } catch (e) { return []; }

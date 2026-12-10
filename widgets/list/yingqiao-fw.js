@@ -1,6 +1,6 @@
 /* 基于 yingqiao 出口模块（server/modules/fwrex）生成的 Rex 合集维护版。
  * 面板版本 1.1.0；合集模块版本 1.2.4；首页行 0 条 */
-var WidgetMetadata = {"id":"yingqiao.fw","title":"影桥","version":"1.2.4","requiredVersion":"0.0.1","description":"影桥。全局参数只需填面板生成的完整模块地址（URL 中需带 token）；资源标题按「网盘名·片名年份·分辨率[大小]」显示，大小精确到小数点后一位。","author":"yingqiao","site":"","detailCacheDuration":300,"globalParams":[{"name":"panel","title":"完整模块地址（带令牌）","type":"input","value":"","placeholders":[{"title":"示例格式","value":"https://qiaoying.riroro.com/api/fwrex/widget.js?token=你的模块令牌"}]}],"search":{"id":"search","title":"搜索影桥","functionName":"mbSearch","params":[{"name":"keyword","title":"关键词","type":"input","value":""},{"name":"page","title":"页码","type":"page","value":"1"}]},"modules":[{"id":"loadResource","title":"加载播放资源","functionName":"loadResource","type":"stream","params":[],"cacheDuration":0}]};
+var WidgetMetadata = {"id":"yingqiao.fw","title":"影桥","version":"1.2.5","requiredVersion":"0.0.1","description":"影桥。全局参数只需填面板生成的完整模块地址（URL 中需带 token）；资源标题按「网盘名·片名年份·分辨率[大小]」显示，大小精确到小数点后一位。","author":"yingqiao","site":"","detailCacheDuration":300,"globalParams":[{"name":"panel","title":"完整模块地址（带令牌）","type":"input","value":"","placeholders":[{"title":"示例格式","value":"https://qiaoying.riroro.com/api/fwrex/widget.js?token=你的模块令牌"}]}],"search":{"id":"search","title":"搜索影桥","functionName":"mbSearch","params":[{"name":"keyword","title":"关键词","type":"input","value":""},{"name":"page","title":"页码","type":"page","value":"1"}]},"modules":[{"id":"loadResource","title":"加载播放资源","functionName":"loadResource","type":"stream","params":[],"cacheDuration":0}]};
 var MB_META = WidgetMetadata;
 var MB_HOME_ROWS = 0;
 /* 旧版生成快照仅作兼容兜底；新版从完整模块地址解析 panel 与 token。 */
@@ -448,7 +448,8 @@ async function mbLibrarySearch(c, wd) {
   if (cached) return cached;
   /* 实测面板搜索可达 23 秒以上，默认 20 秒会把有效慢响应误判为失败。 */
   var out = await mbPost(c, '/search', { wd: wd, limit: 40 }, 40);
-  var items = Array.isArray(out.items) ? out.items : [];
+  if (!out || typeof out !== 'object' || !Array.isArray(out.items)) throw new Error('影桥搜索返回格式异常，请稍后重试');
+  var items = out.items.filter(function(item) { return item && typeof item === 'object'; });
   mbWriteSearchCache(c, wd, items);
   return items;
 }
@@ -457,6 +458,8 @@ async function mbSearch(params) {
   params = params || {};
   var wd = String(params.keyword || params.query || params.wd || '').trim();
   if (!wd) return [];
+  // 面板当前搜索是最多40条的单批结果，没有分页游标；展开后续页不能重复。
+  if (Number(params.page || 1) > 1) return [];
   var c = mbConfig(params);
   var items = await mbLibrarySearch(c, wd);
   return items.map(mbFromLibItem);
@@ -853,6 +856,7 @@ async function loadResource(params) {
   var lastErr = null;
   for (var i = 0; i < versions.length; i++) {
     var v = versions[i];
+    if (!v || typeof v !== "object" || !v.ref) continue;
     var got;
     try {
       got = await mbResolveVersion(c, v);
