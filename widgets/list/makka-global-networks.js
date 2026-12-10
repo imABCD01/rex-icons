@@ -9,7 +9,7 @@ var WidgetMetadata = {
     title: "全球影视平台ALL IN ONE",
     description: "全网最全的频道聚合：覆盖爱优腾、网飞、HBO、韩国tvN及各大卫视",
     author: "𝙈𝙖𝙠𝙠𝙖𝙋𝙖𝙠𝙠𝙖",
-    version: "1.2.9", // Tea cover fallback: 首条无横图时启用最近的有效封面
+    version: "1.2.10", // Tea cover fallback: 首条无横图时启用最近的有效封面
     requiredVersion: "0.0.1",
     site: "https://t.me/MakkaPakkaOvO",
     modules: [
@@ -84,15 +84,15 @@ var WidgetMetadata = {
 
 const PLATFORM_MAP = {
     netflix: { network: "213", provider: "8", region: "US", name: "Netflix" },
-    hbo:     { network: "49|3186", provider: "118", region: "US", name: "HBO" },
+    hbo:     { network: "49|3186", provider: "1899", region: "US", name: "HBO" },
     disney:  { network: "2739", provider: "337", region: "US", name: "Disney+" },
     apple:   { network: "2552", provider: "350", region: "US", name: "Apple TV+" },
-    amazon:  { network: "1024", provider: "119", region: "US", name: "Amazon" },
-    tencent: { network: "2007|3353", provider: "138", region: "CN", name: "腾讯" },
-    iqiyi:   { network: "1330", provider: "238", region: "CN", name: "爱奇艺" },
-    youku:   { network: "1419", provider: "331", region: "CN", name: "优酷" },
-    mango:   { network: "1631", provider: "1944", region: "CN", name: "芒果" },
-    bilibili:{ network: "1605", provider: "2280", region: "CN", name: "B站" },
+    amazon:  { network: "1024", provider: "9", region: "US", name: "Amazon" },
+    tencent: { network: "2007|3353", provider: "623", region: "CN", name: "腾讯" },
+    iqiyi:   { network: "1330", provider: "581", region: "CN", name: "爱奇艺" },
+    youku:   { network: "1419", provider: null, region: "CN", name: "优酷" },
+    mango:   { network: "1631", provider: null, region: "CN", name: "芒果" },
+    bilibili:{ network: "1605", provider: null, region: "CN", name: "B站" },
     hunan:   { network: "952", provider: null, region: "CN", name: "湖南卫视" },
     zhejiang:{ network: "989", provider: null, region: "CN", name: "浙江卫视" },
     dragon:  { network: "1056", provider: null, region: "CN", name: "东方卫视" },

@@ -3,7 +3,7 @@ WidgetMetadata = {
   title: "流媒体·独家原创Pro（更新时间版）",
   author: "𝙈𝙖𝙠𝙠𝙖𝙋𝙖𝙠𝙠𝙖",
   description: "各平台独播剧，支持右上角快捷切换出品平台。",
-  version: "1.1.2", // 追更详情有界并发、6 小时缓存与基础项降级
+  version: "1.1.3", // 追更详情有界并发、6 小时缓存与基础项降级
   requiredVersion: "0.0.1",
   site: "https://t.me/MakkaPakkaOvO",
   modules: [
@@ -156,8 +156,8 @@ async function loadPlatformOriginals(params = {}) {
   if (contentType === "movie") {
     endpoint = "/discover/movie";
     // TMDB电影不支持with_networks；明确使用美国区平台片库筛选。
-    const providers = { "2552": "350" }; // 本次仅验证Apple美国区片库；其他平台待官方映射可达后启用。
-    if (!providers[networkId]) return page === 1 ? [{ id: "unsupported_movie_platform", type: "text", title: "该平台电影片库暂未核实", description: "请切换为剧集；本次只核实了Apple美国区电影片库。" }] : [];
+    const providers = { "213": "8", "49": "1899", "2552": "350", "2739": "337", "1024": "9", "453": "15", "3353": "386" }; // 当次TMDB美国区公开provider字典核实。
+    if (!providers[networkId]) return page === 1 ? [{ id: "unsupported_movie_platform", type: "text", title: "该平台电影片库暂未核实", description: "请切换为剧集；当前仅使用已核实的美国区电影平台映射。" }] : [];
     delete queryParams.with_networks;
     queryParams.watch_region = "US";
     queryParams.with_watch_providers = providers[networkId];
@@ -326,7 +326,7 @@ function buildCard(item, contentType) {
         genreTitle: item._displaySubtitle, 
         subTitle: item._displaySubtitle,
         
-        description: `${isMovie ? "TMDB 美国区 Apple TV 平台片库（非独播原创认证）\n" : ""}${item._displaySubtitle} · ⭐ ${scoreNum}\n${item.overview || "暂无简介"}`,
+        description: `${isMovie ? "TMDB 美国区所选平台片库（非独播原创认证）\n" : ""}${item._displaySubtitle} · ⭐ ${scoreNum}\n${item.overview || "暂无简介"}`,
         
         posterPath: item.poster_path ? `https://image.tmdb.org/t/p/w500${item.poster_path}` : "",
         backdropPath: item.backdrop_path ? `https://image.tmdb.org/t/p/w780${item.backdrop_path}` : "",

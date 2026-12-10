@@ -17,7 +17,7 @@
       "title": "全球影视平台 ALL IN ONE",
       "description": "动态解除国家锁定，精准匹配全球流媒体与电视网 ID",
       "requiredVersion": "0.0.1",
-      "version": "1.2.9",
+      "version": "1.2.10",
       "author": "MakkaPakka",
       "url": "https://cdn.imabcd.dpdns.org/m/widgets/list/makka-global-networks.js"
     },
@@ -98,7 +98,7 @@
       "title": "平台聚合片库",
       "description": "爱奇艺/腾讯/优酷/芒果聚合：按频道+地区+年份筛选",
       "requiredVersion": "0.0.1",
-      "version": "1.1.2",
+      "version": "1.1.3",
       "author": "MakkaPakka",
       "url": "https://cdn.imabcd.dpdns.org/m/widgets/list/makka_platform_originals.js"
     },
