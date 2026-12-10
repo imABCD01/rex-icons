@@ -1,0 +1,18 @@
+name: Bilibili Charts Sync
+on:
+  schedule:
+    - cron: '30 0,12 * * *'   # 08:30 / 20:30 北京时间
+  workflow_dispatch: {}
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sync bilibili chart into preheat KV
+        env:
+          CF_TOKEN: ${{ secrets.CF_TOKEN }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          TMDB_RELAY_BASE: https://rex-mod-cdn.2407813427.workers.dev/relay/tmdb/3
+          CHARTS_SYNC_STATE_DIR: ${{ runner.temp }}/charts-sync
+        run: python3 scripts/bilibili-charts-sync.py
