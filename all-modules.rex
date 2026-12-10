@@ -78,9 +78,9 @@
     {
       "id": "yingqiao.fw",
       "title": "影桥",
-      "description": "影桥模块，单地址配置；增强无 link/id 播放定位与慢搜索兼容；资源标题按站点·片名（年份）画质·[大小]显示",
+      "description": "影桥模块，单地址配置；增强无 link/id 播放定位与慢搜索兼容；资源标题按「网盘名·片名年份·分辨率[大小]」显示，大小保留一位小数",
       "requiredVersion": "0.0.1",
-      "version": "1.2.3",
+      "version": "1.2.4",
       "author": "yingqiao",
       "url": "https://cdn.imabcd.dpdns.org/m/widgets/list/yingqiao-fw.js"
     },

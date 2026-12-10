@@ -1,6 +1,6 @@
 /* 基于 yingqiao 出口模块（server/modules/fwrex）生成的 Rex 合集维护版。
- * 面板版本 1.1.0；合集模块版本 1.2.3；首页行 0 条 */
-var WidgetMetadata = {"id":"yingqiao.fw","title":"影桥","version":"1.2.3","requiredVersion":"0.0.1","description":"影桥。全局参数只需填面板生成的完整模块地址（URL 中需带 token）。","author":"yingqiao","site":"","detailCacheDuration":300,"globalParams":[{"name":"panel","title":"完整模块地址（带令牌）","type":"input","value":"","placeholders":[{"title":"示例格式","value":"https://qiaoying.riroro.com/api/fwrex/widget.js?token=你的模块令牌"}]}],"search":{"id":"search","title":"搜索影桥","functionName":"mbSearch","params":[{"name":"keyword","title":"关键词","type":"input","value":""},{"name":"page","title":"页码","type":"page","value":"1"}]},"modules":[{"id":"loadResource","title":"加载播放资源","functionName":"loadResource","type":"stream","params":[],"cacheDuration":0}]};
+ * 面板版本 1.1.0；合集模块版本 1.2.4；首页行 0 条 */
+var WidgetMetadata = {"id":"yingqiao.fw","title":"影桥","version":"1.2.4","requiredVersion":"0.0.1","description":"影桥。全局参数只需填面板生成的完整模块地址（URL 中需带 token）；资源标题按「网盘名·片名年份·分辨率[大小]」显示，大小精确到小数点后一位。","author":"yingqiao","site":"","detailCacheDuration":300,"globalParams":[{"name":"panel","title":"完整模块地址（带令牌）","type":"input","value":"","placeholders":[{"title":"示例格式","value":"https://qiaoying.riroro.com/api/fwrex/widget.js?token=你的模块令牌"}]}],"search":{"id":"search","title":"搜索影桥","functionName":"mbSearch","params":[{"name":"keyword","title":"关键词","type":"input","value":""},{"name":"page","title":"页码","type":"page","value":"1"}]},"modules":[{"id":"loadResource","title":"加载播放资源","functionName":"loadResource","type":"stream","params":[],"cacheDuration":0}]};
 var MB_META = WidgetMetadata;
 var MB_HOME_ROWS = 0;
 /* 旧版生成快照仅作兼容兜底；新版从完整模块地址解析 panel 与 token。 */
@@ -516,12 +516,113 @@ async function loadDetail(link, params) {
 
 /* ------------------------------------------------------------- 播放 */
 
-/** 有精确字节数就按面板同一十进制口径换算，去掉标签中的 ~；缺精确值才沿用原标签。 */
+/* --------------------------------------------------- 资源标题（1.2.4 新格式）
+ * 目标格式：网盘名·片名年份·分辨率[储存大小]
+ *   例：百度·瞬息全宇宙2022·4K[75.4G] / UC·哪吒之魔童闹海2025·1080P[7.7G]
+ * 规则：网盘名只留品牌（百度原画/百度无限 → 百度，UC原画/UC无限 → UC）；
+ *       年份直接接在片名后；分辨率只认真实数据里有的，不凭体积瞎猜；
+ *       储存大小按面板同一十进制口径换算，**一律保留一位小数**。
+ * -------------------------------------------------------------------------- */
+
+/** 纯 JS base64url 解码（Rex 引擎里没有 atob / Buffer）。 */
+function mbB64Bytes(s) {
+  var str = String(s || '').replace(/-/g, '+').replace(/_/g, '/').replace(/[^A-Za-z0-9+/=]/g, '');
+  var chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+  var val = function (c) { return (c && c.length === 1) ? chars.indexOf(c) : -1; };
+  var out = [];
+  var i = 0;
+  while (i < str.length) {
+    var c1 = val(str.charAt(i));
+    var c2 = val(str.charAt(i + 1));
+    var c3 = val(str.charAt(i + 2));
+    var c4 = val(str.charAt(i + 3));
+    if (c1 < 0 || c2 < 0) break;
+    out.push((c1 << 2) | (c2 >> 4));
+    if (c3 < 0) break;
+    out.push(((c2 & 15) << 4) | (c3 >> 2));
+    if (c4 < 0) break;
+    out.push(((c3 & 3) << 6) | c4);
+    i += 4;
+  }
+  return out;
+}
+
+/** base64 字节 → UTF-8 字符串（面板 JSON 里站点名是中文，多字节要按序列逐个吃掉）。 */
+function mbB64Utf8(bytes) {
+  var out = '';
+  var i = 0;
+  while (i < bytes.length) {
+    var b = bytes[i++];
+    if (b < 0x80) { out += String.fromCharCode(b); continue; }
+    var cp;
+    var b2;
+    var b3;
+    var b4;
+    if (b < 0xE0) {
+      b2 = bytes[i++];
+      cp = ((b & 0x1F) << 6) | ((b2 || 0) & 0x3F);
+    } else if (b < 0xF0) {
+      b2 = bytes[i++];
+      b3 = bytes[i++];
+      cp = ((b & 0x0F) << 12) | (((b2 || 0) & 0x3F) << 6) | ((b3 || 0) & 0x3F);
+    } else {
+      b2 = bytes[i++];
+      b3 = bytes[i++];
+      b4 = bytes[i++];
+      cp = ((b & 0x07) << 18) | (((b2 || 0) & 0x3F) << 12) | (((b3 || 0) & 0x3F) << 6) | ((b4 || 0) & 0x3F);
+      cp -= 0x10000;
+      out += String.fromCharCode(0xD800 + (cp >> 10), 0xDC00 + (cp & 0x3FF));
+      continue;
+    }
+    out += String.fromCharCode(cp);
+  }
+  return out;
+}
+
+/**
+ * 面板给的 `ref` 是 `auto:<base64url(JSON)>`，JSON 里带版本坐标与**清晰度**：
+ *   {"i":"tmdb_545611_movie","s":"百度原画","q":"4K","z":75395080277}
+ * `/item` 不单独给 q / z 字段，但标题要显示分辨率与精确大小，只能从 ref 里读
+ * （只读解码，不改面板数据，也不发起额外请求）。
+ */
+function mbRefPayload(v) {
+  var ref = String((v && v.ref) || '');
+  var at = ref.indexOf(':');
+  if (at < 0) return {};
+  var raw = mbB64Utf8(mbB64Bytes(ref.slice(at + 1)));
+  var m = raw.match(/\{[\s\S]*?\}/);
+  var out = {};
+  if (m) {
+    try { out = JSON.parse(m[0]) || {}; } catch (e) { out = {}; }
+  }
+  /* JSON 解析失败也别丢字段：按字段正则单独兜底 */
+  if (!out || typeof out !== 'object') out = {};
+  if (!out.q) {
+    var qm = raw.match(/"q"\s*:\s*"([^"]*)"/);
+    if (qm) out.q = qm[1];
+  }
+  if (!out.z) {
+    var zm = raw.match(/"z"\s*:\s*(\d+)/);
+    if (zm) out.z = Number(zm[1]);
+  }
+  if (!out.s) {
+    var sm = raw.match(/"s"\s*:\s*"([^"]*)"/);
+    if (sm) out.s = sm[1];
+  }
+  return out;
+}
+
+/** 储存大小：优先精确字节数，一律精确到小数点后一位（十进制 GB / MB / KB / B）。 */
 function mbStreamSize(v, label) {
-  var bytes = Number(v.size || v.fileSize || v.filesize || v.bytes || 0);
+  var payload = mbRefPayload(v);
+  var bytes = Number(v.size || v.fileSize || v.filesize || v.bytes || payload.z || 0);
   if (!Number.isFinite(bytes) || bytes <= 0) {
-    var marked = String(label || '').match(/\[\s*~?\s*\d+(?:\.\d+)?\s*[A-Za-z]+\s*\]/);
-    return marked ? marked[0].replace(/\s+/g, '').toUpperCase() : '';
+    /* 没有精确值才从面板标签兜底（顺带去掉 ~ 号、补齐一位小数） */
+    var marked = String(label || '').match(/\[\s*~?\s*(\d+(?:\.\d+)?)\s*([A-Za-z]+)\s*\]/);
+    if (!marked) return '';
+    var num = Number(marked[1]);
+    if (!Number.isFinite(num)) return '';
+    return '[' + num.toFixed(1) + marked[2].toUpperCase() + ']';
   }
   var value;
   var unit;
@@ -529,16 +630,16 @@ function mbStreamSize(v, label) {
   else if (bytes >= 1000000) { value = bytes / 1000000; unit = 'M'; }
   else if (bytes >= 1000) { value = bytes / 1000; unit = 'K'; }
   else { value = bytes; unit = 'B'; }
-  var text = value >= 100 ? String(Math.round(value)) : value.toFixed(1).replace(/\.0$/, '');
-  return '[' + text + unit + ']';
+  return '[' + value.toFixed(1) + unit + ']';
 }
 
-/** 只展示版本数据里真实存在的清晰度；没有时不凭体积猜测 4K。 */
+/** 分辨率：优先面板 ref 里的 q，其次版本文本里的 4K / 1080P 之类标记；没有就省略。 */
 function mbStreamQuality(v, label) {
-  var candidates = [v.quality, v.resolution, v.definition, v.videoQuality, v.qualityName,
-    v.name, v.title, v.fileName, v.filename, label];
-  for (var i = 0; i < candidates.length; i++) {
-    var s = String(candidates[i] || '');
+  var payload = mbRefPayload(v);
+  var sources = [v.quality, v.resolution, v.definition, v.videoQuality, v.qualityName,
+    payload.q, label, v.name, v.title, v.fileName, v.filename];
+  for (var i = 0; i < sources.length; i++) {
+    var s = String(sources[i] || '');
     var m = s.match(/(?:^|[^a-z0-9])(8k|4k|2k|2160p|1440p|1080p|720p|576p|480p)(?=$|[^a-z0-9])/i);
     if (m) return m[1].toUpperCase();
   }
@@ -556,9 +657,10 @@ function mbCleanSiteName(site) {
   return cleaned || s || '车道';
 }
 
-/** 站点名优先取结构化字段；旧面板只有 label 时，去掉大小与片名后兜底。 */
+/** 站点名优先结构化字段；缺了就从 ref / 旧面板标签里兜底，再统一品牌化。 */
 function mbStreamSite(v, label, title) {
-  var site = String(v.site || v.siteName || '').trim();
+  var payload = mbRefPayload(v);
+  var site = String(v.site || v.siteName || payload.s || '').trim();
   if (!site) {
     site = String(label || '').replace(/\[\s*~?\s*\d+(?:\.\d+)?\s*[A-Za-z]+\s*\]/g, '').trim();
     var at = title ? site.lastIndexOf(title) : -1;
@@ -568,7 +670,7 @@ function mbStreamSite(v, label, title) {
   return mbCleanSiteName(site);
 }
 
-/** 资源显示名：百度·影视名（年份）4K·[5.6G]；缺少年份/画质/体积时省略对应段。 */
+/** 资源显示名：网盘名·片名年份·分辨率[大小]；缺年份/分辨率/体积时省略对应片段。 */
 function mbStreamName(v, i, wantEpisode, d) {
   d = d || {};
   var label = String(v.label || '').trim();
@@ -576,8 +678,9 @@ function mbStreamName(v, i, wantEpisode, d) {
   var ym = String(d.y || '').match(/(?:19|20)\d{2}/);
   var quality = mbStreamQuality(v, label);
   var size = mbStreamSize(v, label);
-  var base = mbStreamSite(v, label, title) + '·' + title + (ym ? '（' + ym[0] + '）' : '') + quality;
-  if (size) base += '·' + size;
+  var base = mbStreamSite(v, label, title) + '·' + title + (ym ? ym[0] : '');
+  if (quality) base += '·' + quality;
+  if (size) base += size;
   return base + (i ? ' · ' + (i + 1) : '') + (wantEpisode ? ' ' + wantEpisode : '');
 }
 
