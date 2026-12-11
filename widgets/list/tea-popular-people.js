@@ -1,9 +1,9 @@
 var WidgetMetadata = {
   id: "tea.popular.people",
   title: "热门人物·48小时轮换",
-  version: "1.0.1",
+  version: "1.0.2",
   requiredVersion: "0.0.6",
-  description: "每48小时按统一周期轮换TMDB热门人物，三页循环，每页20人；支持人物详情与展开页，与Tea预热系统同页。",
+  description: "每48小时按统一周期轮换TMDB热门人物，三页循环，每页20人；使用Rex人物入口与标准人物头像字段。",
   author: "Tea",
   site: "https://github.com/imABCD01/rex-icons",
   globalParams: [
@@ -13,7 +13,8 @@ var WidgetMetadata = {
     {
       id: "popularPeople",
       title: "热门人物·48小时轮换",
-      type: "video",
+      // 官方人物入口类型；与条目的 mediaType 是两个独立字段。
+      type: "person",
       functionName: "popularPeople",
       cacheDuration: 172800,
       params: [
@@ -58,10 +59,12 @@ async function popularPeople(params) {
       .filter(function(title) { return !!title; })
       .slice(0, 2);
     return {
-      id: person.id,
+      // The native PersonItem contract uses a string TMDB ID and an avatar URL.
+      id: String(person.id),
       mediaType: "person",
       title: person.name,
       name: person.name,
+      avatar: person.profile_path ? "https://image.tmdb.org/t/p/w300" + person.profile_path : "",
       subtitle: knownTitles.join(" / "),
       description: knownTitles.length ? `代表作：${knownTitles.join(" / ")}` : "TMDB热门人物",
       posterPath: person.profile_path || "",
