@@ -1,6 +1,6 @@
 /* 基于 yingqiao 出口模块（server/modules/fwrex）生成的 Rex 合集维护版。
- * 面板版本 1.1.0；合集模块版本 1.2.7；首页行 0 条 */
-var WidgetMetadata = {"id":"yingqiao.fw","title":"影桥","version":"1.2.7","requiredVersion":"0.0.1","description":"影桥。全局参数只需填面板生成的完整模块地址（URL 中需带 token）；资源卡片第一行「网盘·分辨率·大小」，第二行「剧名 年份 集号」，大小保留一位小数。","author":"yingqiao","site":"","detailCacheDuration":300,"globalParams":[{"name":"panel","title":"完整模块地址（带令牌）","type":"input","value":"","placeholders":[{"title":"示例格式","value":"https://qiaoying.riroro.com/api/fwrex/widget.js?token=你的模块令牌"}]}],"search":{"id":"search","title":"搜索影桥","functionName":"mbSearch","params":[{"name":"keyword","title":"关键词","type":"input","value":""},{"name":"page","title":"页码","type":"page","value":"1"}]},"modules":[{"id":"loadResource","title":"加载播放资源","functionName":"loadResource","type":"stream","params":[],"cacheDuration":0}]};
+ * 面板版本 1.1.0；合集模块版本 1.2.8；首页行 0 条 */
+var WidgetMetadata = {"id":"yingqiao.fw","title":"影桥","version":"1.2.8","requiredVersion":"0.0.1","description":"影桥。全局参数只需填面板生成的完整模块地址（URL 中需带 token）；资源卡片第一行「网盘·分辨率·大小」，第二行「剧名 年份 集号」，大小保留一位小数。","author":"yingqiao","site":"","detailCacheDuration":300,"globalParams":[{"name":"panel","title":"完整模块地址（带令牌）","type":"input","value":"","placeholders":[{"title":"示例格式","value":"https://qiaoying.riroro.com/api/fwrex/widget.js?token=你的模块令牌"}]}],"search":{"id":"search","title":"搜索影桥","functionName":"mbSearch","params":[{"name":"keyword","title":"关键词","type":"input","value":""},{"name":"page","title":"页码","type":"page","value":"1"}]},"modules":[{"id":"loadResource","title":"加载播放资源","functionName":"loadResource","type":"stream","params":[],"cacheDuration":0}]};
 var MB_META = WidgetMetadata;
 var MB_HOME_ROWS = 0;
 /* 旧版生成快照仅作兼容兜底；新版从完整模块地址解析 panel 与 token。 */
@@ -759,9 +759,22 @@ async function mbResolveVersion(c, v) {
   };
 }
 
+/**
+ * 详情页**小方卡第二行只显示播放地址的最后一段**（Rex 官方模块预览器同样只渲染 name + url，
+ * title / description / subtitle / fileName / link / videoUrl 都不参与小卡片渲染）。
+ * 影桥用的是 `/stream?ref=auto:<base64>` 不透明跳转，那一行就变成一截字母代码。
+ * 面板只认 token / ref —— 实测附加参数后 302 落点完全不变，因此把「剧名·年份·集号」附在链接末尾，
+ * 让小方卡第二行显示可读片名。年份与集号之间用 ·（空格会让地址非法，不能用）。
+ */
+function mbStreamDisplayUrl(u, d, wantEpisode) {
+  var text = mbStreamDesc(d, wantEpisode).replace(/\s+/g, '·');
+  if (!text) return u;
+  return u + (u.indexOf('?') >= 0 ? '&' : '?') + 't=' + text;
+}
+
 /** 一条地址 → FW/Rex 流条目（**原生播放器直连**，请求头一并交给它） */
 function mbStreamOf(v, url, index, wantEpisode, got, d) {
-  var u = mbHlsUrl(url, got.container);
+  var u = mbStreamDisplayUrl(mbHlsUrl(url, got.container), d, wantEpisode);
   var name = mbStreamName(v, index, wantEpisode, d);
   /* description：展开的资源列表第二行。
    * subtitle / subTitle：卡片副标题——详情页**小方卡**第二行读的是副标题字段，
