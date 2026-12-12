@@ -78,9 +78,9 @@
     {
       "id": "yingqiao.fw",
       "title": "影桥",
-      "description": "影桥模块，单地址配置；资源卡片第一行「网盘·分辨率·大小」，第二行「剧名 年份 集号」，大小保留一位小数",
+      "description": "影桥模块，单地址配置；资源卡片第一行「网盘·分辨率·大小」，第二行「剧名 年份 集号」（含详情页小方卡副标题），大小保留一位小数",
       "requiredVersion": "0.0.1",
-      "version": "1.2.6",
+      "version": "1.2.7",
       "author": "yingqiao",
       "url": "https://cdn.imabcd.dpdns.org/m/widgets/list/yingqiao-fw.js"
     },
