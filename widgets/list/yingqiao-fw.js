@@ -1,6 +1,6 @@
 /* 基于 yingqiao 出口模块（server/modules/fwrex）生成的 Rex 合集维护版。
- * 面板版本 1.1.0；合集模块版本 1.2.9；首页行 0 条 */
-var WidgetMetadata = {"id":"yingqiao.fw","title":"影桥","version":"1.2.9","requiredVersion":"0.0.1","description":"影桥。全局参数填面板生成的完整模块地址（需带 token）。资源按百度、UC、移动优先；第一行「网盘·分辨率·大小」，展开列表描述保留「剧名 年份 集号」。播放 URL 保持面板原值。","author":"yingqiao","site":"","detailCacheDuration":300,"globalParams":[{"name":"panel","title":"完整模块地址（带令牌）","type":"input","value":"","placeholders":[{"title":"示例格式","value":"https://qiaoying.riroro.com/api/fwrex/widget.js?token=你的模块令牌"}]}],"search":{"id":"search","title":"搜索影桥","functionName":"mbSearch","params":[{"name":"keyword","title":"关键词","type":"input","value":""},{"name":"page","title":"页码","type":"page","value":"1"}]},"modules":[{"id":"loadResource","title":"加载播放资源","functionName":"loadResource","type":"stream","params":[],"cacheDuration":0}]};
+ * 面板版本 1.1.0；合集模块版本 1.2.10；首页行 0 条 */
+var WidgetMetadata = {"id":"yingqiao.fw","title":"影桥","version":"1.2.10","requiredVersion":"0.0.1","description":"影桥。全局参数填面板生成的完整模块地址（需带 token）。百度、UC、移动优先；第一行「网盘·分辨率·大小」，编码片段尝试显示片名、年份、集号，HTTP 请求参数保持不变；可选原始地址兼容回退。","author":"yingqiao","site":"","detailCacheDuration":300,"globalParams":[{"name":"cardTitleMode","title":"小卡片名显示","type":"enumeration","value":"fragment","description":"编码片段不发送给服务器；目标 App 是否保留并解码片名需实机确认。若显示或播放异常可选原始地址，恢复 1.2.9 播放行为。","enumOptions":[{"title":"片名·年份·集号（编码片段）","value":"fragment"},{"title":"原始地址（兼容回退）","value":"raw"}]},{"name":"panel","title":"完整模块地址（带令牌）","type":"input","value":"","placeholders":[{"title":"示例格式","value":"https://qiaoying.riroro.com/api/fwrex/widget.js?token=你的模块令牌"}]}],"search":{"id":"search","title":"搜索影桥","functionName":"mbSearch","params":[{"name":"keyword","title":"关键词","type":"input","value":""},{"name":"page","title":"页码","type":"page","value":"1"}]},"modules":[{"id":"loadResource","title":"加载播放资源","functionName":"loadResource","type":"stream","params":[],"cacheDuration":0}]};
 var MB_META = WidgetMetadata;
 var MB_HOME_ROWS = 0;
 /* 旧版生成快照仅作兼容兜底；新版从完整模块地址解析 panel 与 token。 */
@@ -777,11 +777,24 @@ async function mbResolveVersion(c, v) {
   };
 }
 
+/** 给面板一跳地址添加显示片段；片段不属于 HTTP 请求目标。
+ * 先编码完整描述，避免中文或 & / # 等字符进入查询参数；不改 token/ref。
+ * 只用于本模块的面板一跳，不触碰 CDN 签名地址或已有片段。
+ * 原生小卡是否显示/解码片段仍以目标 App 为准，短片名之前也可能残留地址字符。 */
+function mbStreamDisplayFragment(url, d, wantEpisode) {
+  var u = String(url || '');
+  if (u.indexOf(MB_API_PREFIX + '/stream?') < 0 || u.indexOf('#') >= 0) return u;
+  var text = mbStreamDesc(d, wantEpisode);
+  if (!text) return u;
+  try { return u + '#' + encodeURIComponent(text); }
+  catch (e) { return u; } // 非法 UTF-16 展示文字不能使可播放资源丢失。
+}
+
 /** 一条地址 → FW/Rex 流条目（原生播放器直连，请求头一并交给它）。
- * 播放地址保持面板原值，不向 URL 追加片名或其他展示参数。
- * Unicode / & / # 等片名字符不应改变 URL；片名只写入展示字段。 */
-function mbStreamOf(v, url, index, wantEpisode, got, d) {
+ * path/query 与 1.2.9 可播基线相同，只有客户端本地片段携带显示片名。 */
+function mbStreamOf(v, url, index, wantEpisode, got, d, displayMode) {
   var u = mbHlsUrl(url, got.container);
+  if (displayMode === undefined || displayMode === 'fragment') u = mbStreamDisplayFragment(u, d, wantEpisode);
   var name = mbStreamName(v, index, wantEpisode, d);
   /* description 用于展开列表。subtitle / subTitle 保留兼容，
    * 目标 App 小方卡仍可能显示 URL，不能把网页预览当作原生行为。 */
@@ -918,7 +931,7 @@ async function loadResource(params) {
       /* 只留 http/https：`push://` 之类播放器播不了 */
       return /^https?:\/\//i.test(String(u || ''));
     });
-    for (var j = 0; j < urls.length; j++) streams.push(mbStreamOf(v, urls[j], j, wantEpisode, got, d));
+    for (var j = 0; j < urls.length; j++) streams.push(mbStreamOf(v, urls[j], j, wantEpisode, got, d, params.cardTitleMode));
   }
 
   if (!streams.length) {

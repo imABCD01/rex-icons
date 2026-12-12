@@ -78,9 +78,9 @@
     {
       "id": "yingqiao.fw",
       "title": "影桥",
-      "description": "影桥模块，单地址配置；百度、UC、移动优先，播放地址保持面板原值；第一行「网盘·分辨率·大小」，展开列表描述「剧名 年份 集号」",
+      "description": "影桥模块，单地址配置；百度、UC、移动优先；编码片段尝试补回片名、年份、集号，取流参数不变，可选原始地址回退；第一行「网盘·分辨率·大小」",
       "requiredVersion": "0.0.1",
-      "version": "1.2.9",
+      "version": "1.2.10",
       "author": "yingqiao",
       "url": "https://cdn.imabcd.dpdns.org/m/widgets/list/yingqiao-fw.js"
     },
