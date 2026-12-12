@@ -1,6 +1,6 @@
 /* 基于 yingqiao 出口模块（server/modules/fwrex）生成的 Rex 合集维护版。
- * 面板版本 1.1.0；合集模块版本 1.2.4；首页行 0 条 */
-var WidgetMetadata = {"id":"yingqiao.fw","title":"影桥","version":"1.2.5","requiredVersion":"0.0.1","description":"影桥。全局参数只需填面板生成的完整模块地址（URL 中需带 token）；资源标题按「网盘名·片名年份·分辨率[大小]」显示，大小精确到小数点后一位。","author":"yingqiao","site":"","detailCacheDuration":300,"globalParams":[{"name":"panel","title":"完整模块地址（带令牌）","type":"input","value":"","placeholders":[{"title":"示例格式","value":"https://qiaoying.riroro.com/api/fwrex/widget.js?token=你的模块令牌"}]}],"search":{"id":"search","title":"搜索影桥","functionName":"mbSearch","params":[{"name":"keyword","title":"关键词","type":"input","value":""},{"name":"page","title":"页码","type":"page","value":"1"}]},"modules":[{"id":"loadResource","title":"加载播放资源","functionName":"loadResource","type":"stream","params":[],"cacheDuration":0}]};
+ * 面板版本 1.1.0；合集模块版本 1.2.6；首页行 0 条 */
+var WidgetMetadata = {"id":"yingqiao.fw","title":"影桥","version":"1.2.6","requiredVersion":"0.0.1","description":"影桥。全局参数只需填面板生成的完整模块地址（URL 中需带 token）；资源卡片第一行「网盘·分辨率·大小」，第二行「剧名 年份 集号」，大小保留一位小数。","author":"yingqiao","site":"","detailCacheDuration":300,"globalParams":[{"name":"panel","title":"完整模块地址（带令牌）","type":"input","value":"","placeholders":[{"title":"示例格式","value":"https://qiaoying.riroro.com/api/fwrex/widget.js?token=你的模块令牌"}]}],"search":{"id":"search","title":"搜索影桥","functionName":"mbSearch","params":[{"name":"keyword","title":"关键词","type":"input","value":""},{"name":"page","title":"页码","type":"page","value":"1"}]},"modules":[{"id":"loadResource","title":"加载播放资源","functionName":"loadResource","type":"stream","params":[],"cacheDuration":0}]};
 var MB_META = WidgetMetadata;
 var MB_HOME_ROWS = 0;
 /* 旧版生成快照仅作兼容兜底；新版从完整模块地址解析 panel 与 token。 */
@@ -673,18 +673,37 @@ function mbStreamSite(v, label, title) {
   return mbCleanSiteName(site);
 }
 
-/** 资源显示名：网盘名·片名年份·分辨率[大小]；缺年份/分辨率/体积时省略对应片段。 */
+/** 资源显示名（卡片第一行白色大字）：网盘·分辨率·储存大小；缺哪段省哪段。 */
 function mbStreamName(v, i, wantEpisode, d) {
   d = d || {};
   var label = String(v.label || '').trim();
-  var title = String(d.n || '').trim() || '未命名';
-  var ym = String(d.y || '').match(/(?:19|20)\d{2}/);
+  var title = String(d.n || '').trim();
   var quality = mbStreamQuality(v, label);
-  var size = mbStreamSize(v, label);
-  var base = mbStreamSite(v, label, title) + '·' + title + (ym ? ym[0] : '');
+  var size = mbStreamSize(v, label).replace(/^\[|\]$/g, '');
+  var base = mbStreamSite(v, label, title);
   if (quality) base += '·' + quality;
-  if (size) base += size;
-  return base + (i ? ' · ' + (i + 1) : '') + (wantEpisode ? ' ' + wantEpisode : '');
+  if (size) base += '·' + size;
+  return base + (i ? ' · ' + (i + 1) : '');
+}
+
+/**
+ * 资源描述（卡片第二行）：剧名 年份 剧集数。
+ * 不填 description 时 Rex 会把播放地址顶到这一行（一串 base64），所以这里显式给出。
+ * 电影没有集号；年份 / 集号缺哪段省哪段，集号统一补零成 S01E01 形状。
+ */
+function mbStreamDesc(d, wantEpisode) {
+  d = d || {};
+  var parts = [];
+  var title = String(d.n || '').trim();
+  if (title) parts.push(title);
+  var ym = String(d.y || '').match(/(?:19|20)\d{2}/);
+  if (ym) parts.push(ym[0]);
+  var em = String(wantEpisode || '').match(/^S(\d+)E(\d+)$/i);
+  if (em) {
+    var pad = function (x) { var t = String(Number(x)); return t.length < 2 ? '0' + t : t; };
+    parts.push('S' + pad(em[1]) + 'E' + pad(em[2]));
+  }
+  return parts.join(' ');
 }
 
 /**
@@ -746,6 +765,7 @@ function mbStreamOf(v, url, index, wantEpisode, got, d) {
   var name = mbStreamName(v, index, wantEpisode, d);
   var s = {
     name: name,
+    description: mbStreamDesc(d, wantEpisode),
     url: u,
     playerType: 'app',
   };
