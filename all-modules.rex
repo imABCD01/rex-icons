@@ -125,7 +125,7 @@
       "title": "Makka 综合聚合",
       "description": "MakkaPakka 全系列模块综合入口",
       "requiredVersion": "0.0.1",
-      "version": "1.3.6",
+      "version": "1.3.7",
       "author": "MakkaPakka",
       "url": "https://cdn.imabcd.dpdns.org/m/widgets/list/forward_combined_makkapakka.js"
     },

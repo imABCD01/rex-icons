@@ -9,7 +9,7 @@ var WidgetMetadata = {
     title: "影视榜单Lite",
     description: "豆瓣全能推荐 | TMDB探索 | 猜你想看",
     author: "𝙈𝙖𝙠𝙠𝙖𝙋𝙖𝙠𝙠𝙖",
-    version: "1.3.6", // Tea TV badges; // backdropFeature 首行显示剧情简介，保留日期/评分为次行；兼容 Worker 快照
+    version: "1.3.7", // Tea TV badges; // backdropFeature 首行显示剧情简介，保留日期/评分为次行；兼容 Worker 快照
     requiredVersion: "0.0.1",
     site: "https://t.me/MakkaPakkaOvO",
 
@@ -207,7 +207,7 @@ function cleanDoubanTitle(rawTitle) {
 // 🟢 模块逻辑 1：豆瓣 (统一入口)
 // ============================================================================
 
-var TEA_PUBLIC_MAPPING_KEY = "tea_tmdb_match_v1";
+var TEA_PUBLIC_MAPPING_KEY = "tea_tmdb_match_v2";
 
 // Public source identities only: bounded cache; failures and user credentials are never stored.
 function teaPublicMappingRead() {
@@ -244,15 +244,21 @@ async function searchTmdb(title, year, isTv) {
         if (!data || !data.results || data.results.length === 0) return null;
         
         var validItems = data.results.filter(function(item) {
-            return item.media_type === (isTv ? 'tv' : 'movie');
+            return item && Number(item.id) > 0 && item.media_type === (isTv ? 'tv' : 'movie');
         });
         if (validItems.length === 0) return null;
 
         if (year) {
             var targetYear = parseInt(year);
-            var match = validItems.find(function(item) {
+            var exact = validItems.find(function(item) {
+                return parseInt(String(item.release_date || item.first_air_date || "").slice(0, 4), 10) === targetYear &&
+                    [item.title, item.name, item.original_title, item.original_name].some(function(name) {
+                        return name && String(name).trim().toLowerCase() === String(title).trim().toLowerCase();
+                    });
+            });
+            var match = exact || validItems.find(function(item) {
                 var d = item.release_date || item.first_air_date || "0000";
-                var y = parseInt(d.substring(0, 4));
+                var y = parseInt(String(d).substring(0, 4));
                 return Math.abs(y - targetYear) <= 1;
             });
             if (match) { teaPublicMappingSet(matchKey, match); return match; }
@@ -329,13 +335,15 @@ async function loadDoubanModuleTeaBase(params) {
 
         var items = data.subject_collection_items;
         var promises = await mapLimit(items, 4, async function(item) {
+            if (!item || typeof item.title !== "string" || !item.title.trim()) return null;
             var rawTitle = item.title;
             // 🔴 关键改动：搜索前先清洗剧名
             var cleanTitle = cleanDoubanTitle(rawTitle);
             
             var year = item.year;
             var sub = item.card_subtitle || "";
-            var rate = item.rating ? item.rating.value.toFixed(1) : "0.0";
+            var score = Number(item.rating && item.rating.value);
+            var rate = Number.isFinite(score) && score >= 0 && score <= 10 ? score.toFixed(1) : "0.0";
             
             var tmdbItem = await searchTmdb(cleanTitle, year, isTv);
 

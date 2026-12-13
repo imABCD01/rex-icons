@@ -1,6 +1,6 @@
 {
  "name": "Rex 图标库（自托管）",
- "description": "imABCD01/rex-icons 自托管图标合集，1443 张",
+ "description": "imABCD01/rex-icons 自托管图标合集，1443 张；大图提供最长边640px透明PNG副本，原图保留。",
  "icons": [
   {
    "name": "105° Ciallo",
@@ -116,15 +116,15 @@
   },
   {
    "name": "ATV_原色",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/Origin06.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/9cd786f083345b763516fd85.png"
   },
   {
    "name": "ATV_棱镜",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/Glass07.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/64fecfc1f3dabdf4ca8d937c.png"
   },
   {
    "name": "ATV_秀章",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/Hand6.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/0170b448d180074642c2efae.png"
   },
   {
    "name": "AWA-SF-emby",
@@ -204,7 +204,7 @@
   },
   {
    "name": "Aniplex",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/Aniplex.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/f11b30ce2794f8f53131fc3f.png"
   },
   {
    "name": "AshMedia",
@@ -324,19 +324,19 @@
   },
   {
    "name": "BBC_原色",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/tOrigin4.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/4c833be6e68db224d0ada3ee.png"
   },
   {
    "name": "BBC_棱镜",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/Glass05.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/f1d161b3b9b357010401a301.png"
   },
   {
    "name": "BBC_炫彩",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/Colorful5.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/86afd0aae0b825182d1d3176.png"
   },
   {
    "name": "BBC_秀章",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/Hand4.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/ad462e7412871de69412916a.png"
   },
   {
    "name": "BBFreeFilm BeeBI",
@@ -372,27 +372,27 @@
   },
   {
    "name": "Bandai",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/Bandai.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/e86bfd64e28beca4e60bbecf.png"
   },
   {
    "name": "BiliBili_原色",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/Origin0.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/7d620c2d741432c9ab2d84be.png"
   },
   {
    "name": "BiliBili_棱镜",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/Glass0.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/8fced332f8bd982406e93722.png"
   },
   {
    "name": "BiliBili_炫彩",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/Colorful0.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/3a8c95da30dcad7312e67c11.png"
   },
   {
    "name": "BiliBili_秀章",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/Hand0.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/522fc5362133dce94900b75b.png"
   },
   {
    "name": "Bind",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/Bind.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/cf972d6b0064bfa01e541cc5.png"
   },
   {
    "name": "Bmh(1)-emby",
@@ -412,11 +412,11 @@
   },
   {
    "name": "Bones",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/Bones.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/f6d3aa60802222c2463a0f92.png"
   },
   {
    "name": "Bones1",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/Bones1.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/420ee76b1b1cc2411b7e9bc2.png"
   },
   {
    "name": "BuBingYingDi Infantry",
@@ -580,7 +580,7 @@
   },
   {
    "name": "CloverWorks",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/CloverWorks.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/eced8889f52d088fd9b65bd4.png"
   },
   {
    "name": "Club-emby",
@@ -592,7 +592,7 @@
   },
   {
    "name": "CoMix",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/CoMix.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/86b75a93862e83b4600c5a8b.png"
   },
   {
    "name": "Cola",
@@ -644,15 +644,15 @@
   },
   {
    "name": "DC",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/DCFactory.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/89088f1d658f4403cf73f703.png"
   },
   {
    "name": "DC1",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/DCFactory0.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/6433629a240ff92a9ccd21da.png"
   },
   {
    "name": "DC2",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/DCFactory1.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/86b92052dba63e5618ade5e5.png"
   },
   {
    "name": "DEC BCXC BuChiXiangCai",
@@ -720,23 +720,23 @@
   },
   {
    "name": "Disney_原色",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/Origin02.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/c0fed101138aa20ac098501e.png"
   },
   {
    "name": "Disney_棱镜",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/Glass03.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/071417b19ad27150fffbce93.png"
   },
   {
    "name": "Disney_炫彩",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/Colorful2.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/85c36c23fad233fe7c299ed4.png"
   },
   {
    "name": "Disney_炫彩1",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/Colorful3.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/630219597bbd5e2370297540.png"
   },
   {
    "name": "Disney_秀章",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/Hand2.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/c3ad98f24eb9953bbde52bb3.png"
   },
   {
    "name": "Doubon",
@@ -1092,7 +1092,7 @@
   },
   {
    "name": "GAINAX",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/GAINAX.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/8930df9c45ffe3f1fc35254f.png"
   },
   {
    "name": "GIDD JiDao",
@@ -1156,11 +1156,11 @@
   },
   {
    "name": "Ghibli",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/Ghibli.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/4371af3d2b72b2f5d64a0fb3.png"
   },
   {
    "name": "Ghibli1",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/Ghibli1.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/3ea7387921f65312f10ac3df.png"
   },
   {
    "name": "Gimy JuMi XinYingShiJie",
@@ -1200,27 +1200,27 @@
   },
   {
    "name": "HBO MAX_原色",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/Origin013.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/cb82d63255e08ba79102bfe7.png"
   },
   {
    "name": "HBO MAX_棱镜",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/Glass13.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/2ea99b3734c14f33845c3f81.png"
   },
   {
    "name": "HBO_原色",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/tOrigin5.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/a89fb04eb90715fc21317838.png"
   },
   {
    "name": "HBO_棱镜",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/tGlass6.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/90ffd76947c6be17a9e78e2d.png"
   },
   {
    "name": "HBO_炫彩",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/Colorful6.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/754be231f6e1f2004db48cf5.png"
   },
   {
    "name": "HBO_秀章",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/Hand5.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/7ae5a55053c660a7a480be2a.png"
   },
   {
    "name": "HDD-emby",
@@ -1384,23 +1384,23 @@
   },
   {
    "name": "Hulu_原色",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/Origin03.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/027a55b82d95f3613ab50a13.png"
   },
   {
    "name": "Hulu_棱镜",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/Glass04.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/1a7db3a5312e37310072a095.png"
   },
   {
    "name": "Hulu_炫彩",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/Colorful4.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/464ebb858d23b120ce709363.png"
   },
   {
    "name": "Hulu_秀章",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/Hand3.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/40ac098da035dd8300efb1b1.png"
   },
   {
    "name": "I.G",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/I.G.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/ced422cb41e4916e8ec74bff.png"
   },
   {
    "name": "InstantNoodles PaoMian",
@@ -1436,11 +1436,11 @@
   },
   {
    "name": "J.C.Staff",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/J.C.Staff.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/c529c770483666b2125e8688.png"
   },
   {
    "name": "J.C.Staff1",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/J.C.Staff1.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/2fbf583f620e709b87c18848.png"
   },
   {
    "name": "JMS Holivator JiaRiFeiXingJia",
@@ -1564,7 +1564,7 @@
   },
   {
    "name": "Kai",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/Kai.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/bf231185ffbe49bd26ff3ed6.png"
   },
   {
    "name": "KiTi",
@@ -1624,7 +1624,7 @@
   },
   {
    "name": "Kyoto",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/Kyoto.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/e1aa7460426130aec6867de4.png"
   },
   {
    "name": "L",
@@ -2008,11 +2008,11 @@
   },
   {
    "name": "MAPPA",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/MAPPA.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/1765ffa244278018d7c73001.png"
   },
   {
    "name": "MAPPA1",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/MAPPA1.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/0c2f9ad561b3e1f1994f6deb.png"
   },
   {
    "name": "ME",
@@ -2064,7 +2064,7 @@
   },
   {
    "name": "Madhouse",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/Madhouse.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/dc854b4b3134040d272e7cf1.png"
   },
   {
    "name": "Magpie XiQue",
@@ -2424,23 +2424,23 @@
   },
   {
    "name": "Netflix_原色",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/Origin01.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/13b0d4bbdccebfb352a4f240.png"
   },
   {
    "name": "Netflix_棱镜",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/Glass01.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/8283251058635811b1aae883.png"
   },
   {
    "name": "Netflix_棱镜1",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/Glass02.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/c2649cc1c8af542d2801af2e.png"
   },
   {
    "name": "Netflix_炫彩",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/Colorful1.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/56f181ad5e59a15a28d73980.png"
   },
   {
    "name": "Netflix_秀章",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/Hand1.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/4ede4fdbd1287e624c1d2aff.png"
   },
   {
    "name": "New-emby",
@@ -2664,11 +2664,11 @@
   },
   {
    "name": "Pierrot",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/Pierrot.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/196c38f5a68479674a198418.png"
   },
   {
    "name": "Pierrot1",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/Pierrot1.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/b3ff127dc08e30ba66cff56c.png"
   },
   {
    "name": "PiliPili",
@@ -2792,19 +2792,19 @@
   },
   {
    "name": "Prime Video_原色",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/Origin.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/babae0e00f1c662bb289a5af.png"
   },
   {
    "name": "Prime Video_棱镜",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/Glass.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/b5223ad63448035a10690b12.png"
   },
   {
    "name": "Prime Video_炫彩",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/Colorful.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/e5e804ab5591f5415a8627df.png"
   },
   {
    "name": "Prime Video_秀章",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/Hand.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/faeb949017ca0149290a50a9.png"
   },
   {
    "name": "QingMeiYingHua",
@@ -2908,7 +2908,7 @@
   },
   {
    "name": "Roc",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/sooyaaabo/IconLibrary/Emby/RocEmby-02.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/c017cd0780022bd7f792dbb0.png"
   },
   {
    "name": "Roc",
@@ -3244,7 +3244,7 @@
   },
   {
    "name": "Sunrise",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/Sunrise.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/2f94b8209f9be26d7f9161e5.png"
   },
   {
    "name": "T-emby",
@@ -3264,15 +3264,15 @@
   },
   {
    "name": "TVB",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/TVB.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/82afe8cad75a80362c41bdc3.png"
   },
   {
    "name": "TVB1",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/TVB0.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/a993d07fbfe8723f6888de02.png"
   },
   {
    "name": "TVB2",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/TVB1.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/a8d82c8300f331a4af0912ff.png"
   },
   {
    "name": "TanHua",
@@ -3364,11 +3364,11 @@
   },
   {
    "name": "Trigger",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/Trigger.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/55ac4a1c4688f7fa6a9e3f17.png"
   },
   {
    "name": "Trigger1",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/Trigger1.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/1fb3a14186e8b5577e106aa2.png"
   },
   {
    "name": "TuFei",
@@ -3404,7 +3404,7 @@
   },
   {
    "name": "Ufotable",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/Ufotable.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/1f5f6e38359810b934f2019f.png"
   },
   {
    "name": "Unbound WoShenWuJu",
@@ -3540,7 +3540,7 @@
   },
   {
    "name": "Wit",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/Wit.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/cf0369e3e372a29790937969.png"
   },
   {
    "name": "WorldLine ShouShuShiJieXian",
@@ -3568,7 +3568,7 @@
   },
   {
    "name": "XYing XingYing",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/sooyaaabo/IconLibrary/Emby/XYingEmby-03.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/9e62415f5bc8683d5edaafaa.png"
   },
   {
    "name": "XYing XingYing",
@@ -5568,211 +5568,211 @@
   },
   {
    "name": "优酷_原色1",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/Origin09.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/30261fa9a7e3d4b3e96bc469.png"
   },
   {
    "name": "优酷_棱镜",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/Glass09.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/3ec1f3d4fc52a4b1530f752e.png"
   },
   {
    "name": "传奇影视",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/LFactory0.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/e0967aef6b3cece68c014dcd.png"
   },
   {
    "name": "传奇影视",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/LFactory1.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/4874cb9bc7e16d58aca20706.png"
   },
   {
    "name": "传奇影视",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/LFactory.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/337d08a40197a3c22a72aa3d.png"
   },
   {
    "name": "儿童",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/ertongtest0.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/4eb503f2d591ac4b8c0b0f8b.png"
   },
   {
    "name": "剧情",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/JQ.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/f23339f1c6295fa3bd714f83.png"
   },
   {
    "name": "动作",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/donzuotest0.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/39a71a2cfaf4a82315e57c88.png"
   },
   {
    "name": "华特迪士尼",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/DFactory.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/b9fec5a60f9e6e1ba43231b9.png"
   },
   {
    "name": "华特迪士尼1",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/DFactory0.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/a049212c534db1e0fcf2f236.png"
   },
   {
    "name": "华特迪士尼2",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/DFactory1.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/d14beb8b46e1ba0fd975c359.png"
   },
   {
    "name": "华特迪士尼3",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/DFactory3.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/ae081bc4df2937f4e8038f68.png"
   },
   {
    "name": "华纳兄弟",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/WBFactory.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/990646ff54fc1e55cd631fa8.png"
   },
   {
    "name": "华纳兄弟1",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/WBFactory0.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/5a265ee3464c68e5490efad5.png"
   },
   {
    "name": "华纳兄弟2",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/WBFactory1.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/bbb7657ff52476e775e5837b.png"
   },
   {
    "name": "华纳兄弟3",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/WBFactory2.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/1b1d8e7915e5ac8a65e86a44.png"
   },
   {
    "name": "华纳兄弟4",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/WBFactory3.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/4cc575db54297d230425f395.png"
   },
   {
    "name": "合家欢",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/HJ.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/c6cd3d76c65cb3d9f8618def.png"
   },
   {
    "name": "哥伦比亚",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/CPFactory.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/455ac617496f8b7e14d3a930.png"
   },
   {
    "name": "哥伦比亚1",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/CPFactory0.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/e8da33e72a24e178a5d31dd3.png"
   },
   {
    "name": "喜剧",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/XJ.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/4b108b4b4077523ee4e89544.png"
   },
   {
    "name": "悬疑",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/XY.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/6553857d790fc06632c773a1.png"
   },
   {
    "name": "惊悚",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/JS.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/69ed8c0dd19b104928dde17e.png"
   },
   {
    "name": "未完待续🚧",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/icon/fufu/UNFUFU.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/51479eaf3dcec9ea5f20f8c5.png"
   },
   {
    "name": "梦工厂",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/DWFactory.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/688ba57f6e527991e11d0eb9.png"
   },
   {
    "name": "梦工厂1",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/DWFactory0.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/5c326d452e2bd389905298ad.png"
   },
   {
    "name": "武侠",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/WX.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/a54cf0e5a900f5478b347393.png"
   },
   {
    "name": "派拉蒙影视",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/PFactory.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/690483c55f6706347e297484.png"
   },
   {
    "name": "派拉蒙影视1",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/PFactory0.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/c8247778b51fdf9154329b5a.png"
   },
   {
    "name": "派拉蒙影视2",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/PFactory1.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/d828793ee080821681ff3eeb.png"
   },
   {
    "name": "漫威",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/MFactory.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/7c9a48a50e03ca181b69f105.png"
   },
   {
    "name": "爱奇艺_原色",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/Origin010.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/31882d2a24df33c37732bcdf.png"
   },
   {
    "name": "爱奇艺_原色1",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/Origin011.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/6703398ae4d00eb371989e2e.png"
   },
   {
    "name": "爱奇艺_棱镜",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/Glass010.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/6bf972a9e70e2ef95ed61aba.png"
   },
   {
    "name": "爱奇艺_棱镜1",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/Glass011.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/5921853a157a81cf9fa7fa67.png"
   },
   {
    "name": "爱情",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/AQ.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/f7aa80751f0da43d5cac225b.png"
   },
   {
    "name": "犯罪",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/FZ.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/9d8a81822dc65f9269f555f3.png"
   },
   {
    "name": "环球影视",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/TTTFactory.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/30f4442c921eb5de93fd55d8.png"
   },
   {
    "name": "环球影视",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/TTTFactory0.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/191a0e63e30c2e3bdd004e3e.png"
   },
   {
    "name": "皮克斯",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/PXFactory.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/25b7897443c8e92dbf0a6e29.png"
   },
   {
    "name": "皮克斯1",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/PXFactory0.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/bffc30cfe456d0c87654512d.png"
   },
   {
    "name": "福克斯",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/FFactory.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/c064be9d6d3fdde0a4cc76e2.png"
   },
   {
    "name": "福克斯1",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/FFactory0.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/b332bbb4b83893516f4b9256.png"
   },
   {
    "name": "福克斯2",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/FFactory1.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/ed700e3ce088d0a03d5f2266.png"
   },
   {
    "name": "科幻",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/KH.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/e50e28bf4f928d720cd2177b.png"
   },
   {
    "name": "索尼",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/SFactory.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/24d6a32c36cbe3e6db9adc9f.png"
   },
   {
    "name": "索尼1",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/SFactory0.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/110b91a385e07fc5e002f416.png"
   },
   {
    "name": "纪录片",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/JL.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/b9f3e6c5c3da5786bca16d22.png"
   },
   {
    "name": "腾讯视频_原色",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/Origin012.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/596b786e2b5d858fce9f7b27.png"
   },
   {
    "name": "腾讯视频_棱镜",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/Glass012.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/886ec29786c614a3fcd1f9b9.png"
   },
   {
    "name": "芒果_原色",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/tOrigin07.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/aaa3d10f57a5b5601ce273d5.png"
   },
   {
    "name": "芒果_棱镜",
-   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/xiyuliu509/Player-Icon/Logo/Glass08.png"
+   "url": "https://cdn.jsdelivr.net/gh/imABCD01/rex-icons@main/icons/tea-lean/17ef3a8808bbf247ab2f7ed8.png"
   }
  ]
 }
