@@ -1,6 +1,6 @@
 /* 基于 yingqiao 出口模块（server/modules/fwrex）生成的 Rex 合集维护版。
- * 面板版本 1.1.0；合集模块版本 1.2.10；首页行 0 条 */
-var WidgetMetadata = {"id":"yingqiao.fw","title":"影桥","version":"1.2.10","requiredVersion":"0.0.1","description":"影桥。全局参数填面板生成的完整模块地址（需带 token）。百度、UC、移动优先；第一行「网盘·分辨率·大小」，编码片段尝试显示片名、年份、集号，HTTP 请求参数保持不变；可选原始地址兼容回退。","author":"yingqiao","site":"","detailCacheDuration":300,"globalParams":[{"name":"cardTitleMode","title":"小卡片名显示","type":"enumeration","value":"fragment","description":"编码片段不发送给服务器；目标 App 是否保留并解码片名需实机确认。若显示或播放异常可选原始地址，恢复 1.2.9 播放行为。","enumOptions":[{"title":"片名·年份·集号（编码片段）","value":"fragment"},{"title":"原始地址（兼容回退）","value":"raw"}]},{"name":"panel","title":"完整模块地址（带令牌）","type":"input","value":"","placeholders":[{"title":"示例格式","value":"https://qiaoying.riroro.com/api/fwrex/widget.js?token=你的模块令牌"}]}],"search":{"id":"search","title":"搜索影桥","functionName":"mbSearch","params":[{"name":"keyword","title":"关键词","type":"input","value":""},{"name":"page","title":"页码","type":"page","value":"1"}]},"modules":[{"id":"loadResource","title":"加载播放资源","functionName":"loadResource","type":"stream","params":[],"cacheDuration":0}]};
+ * 面板版本1.1.0；合集模块版本1.2.11；首页行0条 */
+var WidgetMetadata = {"id":"yingqiao.fw","title":"影桥","version":"1.2.11","requiredVersion":"0.0.1","description":"影桥。百度直链优先并保留原跳转；仅预取首个百度版本，取址请求超时8秒。百度、UC、移动优先；签名和请求头原样传递，直链过期或播放异常可选原跳转。完整模块地址与显示选项保持兼容。","author":"yingqiao","site":"","detailCacheDuration":300,"globalParams":[{"name":"playRoute","title":"播放取址方式","type":"enumeration","value":"baidu","description":"仅预取第一个百度版本，不长期缓存直链；取址失败保留原线路，播放失效时可手动选原跳转。","enumOptions":[{"title":"百度直链优先＋保留原跳转","value":"baidu"},{"title":"全部保持原跳转","value":"redirect"}]},{"name":"cardTitleMode","title":"小卡片名显示","type":"enumeration","value":"fragment","description":"编码片段不发送给服务器；目标 App 是否保留并解码片名需实机确认。若显示或播放异常可选原始地址，恢复 1.2.9 播放行为。","enumOptions":[{"title":"片名·年份·集号（编码片段）","value":"fragment"},{"title":"原始地址（兼容回退）","value":"raw"}]},{"name":"panel","title":"完整模块地址（带令牌）","type":"input","value":"","placeholders":[{"title":"示例格式","value":"https://qiaoying.riroro.com/api/fwrex/widget.js?token=你的模块令牌"}]}],"search":{"id":"search","title":"搜索影桥","functionName":"mbSearch","params":[{"name":"keyword","title":"关键词","type":"input","value":""},{"name":"page","title":"页码","type":"page","value":"1"}]},"modules":[{"id":"loadResource","title":"加载播放资源","functionName":"loadResource","type":"stream","params":[],"cacheDuration":0}]};
 var MB_META = WidgetMetadata;
 var MB_HOME_ROWS = 0;
 /* 旧版生成快照仅作兼容兜底；新版从完整模块地址解析 panel 与 token。 */
@@ -777,6 +777,50 @@ async function mbResolveVersion(c, v) {
   };
 }
 
+/* 直链模式仅预取第一个百度版本；不读取或写入任何签名缓存。 */
+function mbDirectUrlAllowed(url) {
+  if (typeof url !== 'string' || url.length > 16384 || /[\s\x00-\x20\x7f\\]/.test(url)) return false;
+  var m = /^https:\/\/([^\/?#]+)([^?#]*)(?:[?#][\s\S]*)?$/i.exec(url);
+  if (!m || m[1].indexOf('@') >= 0 || /\.m3u8$/i.test(m[2])) return false;
+  var host = m[1].toLowerCase().replace(/:443$/, '');
+  return /^(?:[a-z0-9-]+\.)*(?:baidupcs\.com|baidupcs\.net|pcscdn\.com|bcebos\.com)$/.test(host)
+    || /^(?:[a-z0-9-]+\.)*pcs\.baidu\.com$/.test(host);
+}
+function mbDirectHeaders(header) {
+  if (!header || typeof header !== 'object' || Array.isArray(header)) return null;
+  var out = {}, names = Object.keys(header), agent = false;
+  for (var i = 0; i < names.length; i++) {
+    var key = names[i], value = header[key], lower = key.toLowerCase();
+    if (!/^[!#$%&'*+.^_`|~0-9A-Za-z-]+$/.test(key) || typeof value !== 'string'
+      || /[\x00-\x1f\x7f]/.test(value) || value.length > 32768) return null;
+    if (lower === '__proto__' || lower === 'authorization' || lower === 'proxy-authorization' || lower === 'host') return null;
+    if (lower === 'user-agent' && value.trim()) agent = true;
+    out[key] = value;
+  }
+  return agent ? out : null;
+}
+async function mbTryDirectVersion(c, v, d) {
+  if (!v || !v.ref || mbStreamSite(v, String(v.label || ''), String((d || {}).n || '')) !== '百度') return null;
+  try {
+    var body = await mbPost(c, '/play', { ref: String(v.ref) }, 8);
+    if (!body || !Array.isArray(body.urls) || body.urls.length !== 1
+      || !mbDirectUrlAllowed(body.urls[0]) || String(body.container || '').trim().toLowerCase() === 'hls') return null;
+    var header = mbDirectHeaders(body.header);
+    if (!header) return null;
+    return { urls: [body.urls[0]], header: header, container: String(body.container || ''),
+      playVia: String(body.playVia || v.playVia || 'proxy'), direct: true };
+  } catch (e) {
+    if (e && e.code === 'SITE_FORBIDDEN') throw e;
+    if (/^HTTP 403(?:\s|:|$)/.test(String(e && e.message || ''))) {
+      var denied = new Error('面板拒绝直接取址，请检查当前站点权限');
+      denied.code = 'SITE_FORBIDDEN';
+      throw denied;
+    }
+    /* 错误文本可能含token/ref/签名，试点仅做无日志回退。 */
+    return null;
+  }
+}
+
 /** 给面板一跳地址添加显示片段；片段不属于 HTTP 请求目标。
  * 先编码完整描述，避免中文或 & / # 等字符进入查询参数；不改 token/ref。
  * 只用于本模块的面板一跳，不触碰 CDN 签名地址或已有片段。
@@ -793,8 +837,8 @@ function mbStreamDisplayFragment(url, d, wantEpisode) {
 /** 一条地址 → FW/Rex 流条目（原生播放器直连，请求头一并交给它）。
  * path/query 与 1.2.9 可播基线相同，只有客户端本地片段携带显示片名。 */
 function mbStreamOf(v, url, index, wantEpisode, got, d, displayMode) {
-  var u = mbHlsUrl(url, got.container);
-  if (displayMode === undefined || displayMode === 'fragment') u = mbStreamDisplayFragment(u, d, wantEpisode);
+  var u = got.direct ? String(url || '') : mbHlsUrl(url, got.container);
+  if (!got.direct && (displayMode === undefined || displayMode === 'fragment')) u = mbStreamDisplayFragment(u, d, wantEpisode);
   var name = mbStreamName(v, index, wantEpisode, d);
   /* description 用于展开列表。subtitle / subTitle 保留兼容，
    * 目标 App 小方卡仍可能显示 URL，不能把网页预览当作原生行为。 */
@@ -911,6 +955,18 @@ async function loadResource(params) {
   }
 
   versions = mbSortVersions(versions, d);
+  var directIndex = -1;
+  var directGot = null;
+  if (params.playRoute === undefined || params.playRoute === 'baidu') {
+    for (var di = 0; di < versions.length; di++) {
+      var candidate = versions[di];
+      if (candidate && candidate.ref && mbStreamSite(candidate, String(candidate.label || ''), String(d.n || '')) === '百度') {
+        directIndex = di;
+        directGot = await mbTryDirectVersion(c, candidate, d);
+        break; // 不因失败再解析其他版本，严格限制一次额外请求。
+      }
+    }
+  }
   var streams = [];
   var lastErr = null;
   for (var i = 0; i < versions.length; i++) {
@@ -931,7 +987,16 @@ async function loadResource(params) {
       /* 只留 http/https：`push://` 之类播放器播不了 */
       return /^https?:\/\//i.test(String(u || ''));
     });
-    for (var j = 0; j < urls.length; j++) streams.push(mbStreamOf(v, urls[j], j, wantEpisode, got, d, params.cardTitleMode));
+    if (i === directIndex && directGot) {
+      var directStream = mbStreamOf(v, directGot.urls[0], 0, wantEpisode, directGot, d, 'raw');
+      directStream.name += '·直链';
+      streams.push(directStream);
+    }
+    for (var j = 0; j < urls.length; j++) {
+      var originalStream = mbStreamOf(v, urls[j], j, wantEpisode, got, d, params.cardTitleMode);
+      if (i === directIndex && directGot) originalStream.name += '·原跳转';
+      streams.push(originalStream);
+    }
   }
 
   if (!streams.length) {
