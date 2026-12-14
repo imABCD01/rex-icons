@@ -9,7 +9,7 @@ var WidgetMetadata = {
     title: "影视榜单Lite",
     description: "豆瓣全能推荐 | TMDB探索 | 猜你想看",
     author: "𝙈𝙖𝙠𝙠𝙖𝙋𝙖𝙠𝙠𝙖",
-    version: "1.3.7", // Tea TV badges; // backdropFeature 首行显示剧情简介，保留日期/评分为次行；兼容 Worker 快照
+    version: "1.3.8", // Tea TV badges; // backdropFeature 首行显示剧情简介，保留日期/评分为次行；兼容 Worker 快照
     requiredVersion: "0.0.1",
     site: "https://t.me/MakkaPakkaOvO",
 
@@ -516,7 +516,7 @@ async function loadCalendarModuleTeaBase(params) {
 // ================= Tea TV episode badge v1 =================
 // durationText 是 Rex 图片右下角原生角标。只增强 TMDB 电视剧；电影/文本/非 TMDB 项不请求。
 var TV_BADGE_MEMORY = {};
-var TV_BADGE_PREFIX = "tea_tv_episode_badge_v1:";
+var TV_BADGE_PREFIX = "tea_tv_episode_badge_v2:";
 var TV_BADGE_MAX_ITEMS = 24;
 var TV_BADGE_RELAY = "https://rex-mod-cdn.2407813427.workers.dev/relay/tmdb/3/tv/";
 
@@ -569,17 +569,26 @@ async function tvBadgeFetchDetail(id) {
 function tvBadgeLabel(d) {
     if (!d) return { label: "", ended: false };
     var status = String(d.status || "");
-    var ended = status === "Ended" || status === "Canceled";
+    var ended = status === "Ended";
     var seasons = Array.isArray(d.seasons) ? d.seasons.filter(function (s) { return s && Number(s.season_number) > 0; }) : [];
     var seasonCount = Math.max(Number(d.number_of_seasons) || 0, seasons.length);
     var totalEpisodes = Number(d.number_of_episodes) || 0;
     var today = tvBadgeToday();
     var active = d.last_episode_to_air || null;
-    var next = d.next_episode_to_air || null;
-    // TMDB 的 next_episode_to_air 可能已经是今天：到播出日即按已更新展示。
-    if (next && next.air_date && next.air_date <= today && (!active || !active.air_date || next.air_date >= active.air_date)) active = next;
+    // 排期不能证明已经播出。取消剧只展示最后已播进度。
+    var empty = { label: "", ended: false };
+    if (active) {
+        var air = active.air_date;
+        if (air != null && air !== "") {
+            if (typeof air !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(air) || air > today) return empty;
+            var date = new Date(air + "T00:00:00Z");
+            if (!isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== air) return empty;
+        }
+        if (!/^[1-9]\d*$/.test(String(active.season_number)) || !/^[1-9]\d*$/.test(String(active.episode_number))) return empty;
+    } else if (status === "Canceled" || d.next_episode_to_air) return empty;
     var season = active && Number(active.season_number) > 0 ? Number(active.season_number) : 0;
     var episode = active && Number(active.episode_number) > 0 ? Number(active.episode_number) : 0;
+    if (ended && (d.next_episode_to_air || (season && seasonCount && season !== seasonCount) || (seasonCount === 1 && episode && totalEpisodes && episode !== totalEpisodes))) return empty;
     var genres = Array.isArray(d.genres) ? d.genres : [];
     var variety = genres.some(function (g) { return g && (Number(g.id) === 10764 || Number(g.id) === 10767); });
     var unit = variety ? "期" : "集";

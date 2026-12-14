@@ -8,7 +8,7 @@
       "title": "即将上映与热映榜",
       "description": "追踪院线即将上映的电影与最新剧集，热度显示",
       "requiredVersion": "0.0.1",
-      "version": "1.0.4",
+      "version": "1.0.5",
       "author": "MakkaPakka",
       "url": "https://cdn.imabcd.dpdns.org/m/widgets/list/makka-tmdb-upcoming.js"
     },
@@ -17,7 +17,7 @@
       "title": "全球影视平台 ALL IN ONE",
       "description": "动态解除国家锁定，精准匹配全球流媒体与电视网 ID",
       "requiredVersion": "0.0.1",
-      "version": "1.2.10",
+      "version": "1.2.11",
       "author": "MakkaPakka",
       "url": "https://cdn.imabcd.dpdns.org/m/widgets/list/makka-global-networks.js"
     },
@@ -44,7 +44,7 @@
       "title": "探索发现 | 惊喜推荐",
       "description": "聚合【今天看什么】多维度推荐",
       "requiredVersion": "0.0.1",
-      "version": "1.1.3",
+      "version": "1.1.4",
       "author": "MakkaPakka",
       "url": "https://rex-mod-cdn.2407813427.workers.dev/m/widgets/list/makka-discover-hub.js"
     },
@@ -71,7 +71,7 @@
       "title": "Makka·终极聚合",
       "description": "动漫、影剧、综艺、流行风向与平台分流一网打尽",
       "requiredVersion": "0.0.1",
-      "version": "1.4.3",
+      "version": "1.4.4",
       "author": "MakkaPakka",
       "url": "https://cdn.imabcd.dpdns.org/m/widgets/list/makka-ultimate-aggregate.js"
     },
@@ -89,7 +89,7 @@
       "title": "影迷宝藏 | 系列与流派",
       "description": "动漫、影剧、综艺、流行风向与平台分流一网打尽",
       "requiredVersion": "0.0.1",
-      "version": "1.0.9",
+      "version": "1.0.10",
       "author": "MakkaPakka",
       "url": "https://cdn.imabcd.dpdns.org/m/widgets/list/cinephile_hub_ultimate.js"
     },
@@ -125,7 +125,7 @@
       "title": "Makka 综合聚合",
       "description": "MakkaPakka 全系列模块综合入口",
       "requiredVersion": "0.0.1",
-      "version": "1.3.7",
+      "version": "1.3.8",
       "author": "MakkaPakka",
       "url": "https://cdn.imabcd.dpdns.org/m/widgets/list/forward_combined_makkapakka.js"
     },
